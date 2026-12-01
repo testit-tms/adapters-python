@@ -79,7 +79,7 @@ def form_test(item, top_level_directory):
         'attachments': [],
         'parameters': get_all_parameters(item),
         'properties': __get_properties_from(function),
-        'namespace': __get_namespace_from(item, function),
+        'namespace': __get_namespace_from(item, function, top_level_directory),
         'classname': __get_class_name_from(item, function),
         'title': __get_title_from(item, function),
         'description': __get_description_from(item, function),
@@ -130,11 +130,13 @@ def __get_description_from(item, function):
     return collect_parameters_in_string_attribute(description, get_all_parameters(item))
 
 
-def __get_namespace_from(item, function):
+def __get_namespace_from(item, function, top_level_directory: str):
     namespace = __search_attribute(function, 'test_namespace')
 
     if not namespace:
-        return function.__module__
+        # Prefer filesystem path over function.__module__: nose2 may import the same
+        # file as "test_annotations" or "tests.test_annotations" depending on discovery.
+        return __get_module_path_relative_to_top_level(function, top_level_directory)
 
     return collect_parameters_in_string_attribute(namespace, get_all_parameters(item))
 
@@ -270,19 +272,47 @@ def __get_work_item_ids_from(item, function):
 
 
 def __get_fullname(function, top_level_directory: str):
+    namespace_path = __get_module_path_relative_to_top_level(function, top_level_directory)
+
+    return __join_nose_test_node([namespace_path, function.__qualname__])
+
+
+def __get_module_path_relative_to_top_level(function, top_level_directory: str) -> str:
     module_file_name = __get_module_file_name_by_test_function(function)
 
-    if not module_file_name:
-        return __join_nose_test_node([function.__module__, function.__qualname__])
+    if not module_file_name or not top_level_directory:
+        return function.__module__
 
-    absolute_module_path = __get_absolute_module_path_by_file_name(module_file_name)
-    module_node = __convert_absolute_module_path_to_nose_module_node(absolute_module_path, top_level_directory)
+    absolute_module_file = os.path.abspath(module_file_name)
+    top_level_directory = os.path.abspath(top_level_directory)
+    module_name = os.path.splitext(os.path.basename(absolute_module_file))[0]
+    absolute_module_path = os.path.dirname(absolute_module_file)
 
-    return __join_nose_test_node([module_node, function.__module__, function.__qualname__])
+    try:
+        relative_dir = os.path.relpath(absolute_module_path, top_level_directory)
+    except ValueError:
+        return function.__module__
+
+    if relative_dir.startswith('..'):
+        return function.__module__
+
+    if relative_dir == '.':
+        return module_name
+
+    module_node = relative_dir.replace(os.sep, '.')
+    return __join_nose_test_node([module_node, module_name])
 
 
 def __get_module_file_name_by_test_function(test_function):
-    return __import__(test_function.__module__).__file__
+    try:
+        return inspect.getfile(test_function)
+    except (TypeError, OSError):
+        pass
+
+    try:
+        return __import__(test_function.__module__).__file__
+    except Exception:
+        return None
 
 
 def __get_absolute_module_path_by_file_name(module_file_name: str):
@@ -296,7 +326,7 @@ def __convert_absolute_module_path_to_nose_module_node(absolute_module_path: str
 
 
 def __join_nose_test_node(test_node_parts: List[str]):
-    return ".".join(test_node_parts)
+    return ".".join(part for part in test_node_parts if part)
 
 
 def __search_attribute(function, attribute):
