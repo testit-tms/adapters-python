@@ -149,18 +149,40 @@ jobs:
 
          # start sync storage before all other processes (fail the step if download breaks)
          bash ../../scripts/get_sync_storage.sh "$SYNC_STORAGE_VERSION"
-         nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
-         --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
-         for i in 1 2 3 4 5 6 7 8 9 10; do
-           curl -sf http://127.0.0.1:49152/health && break
+         pkill -f 'syncstorage-linux-amd64' || true
+         fuser -k 49152/tcp 2>/dev/null || true
+         sleep 1
+         SS_READY=0
+         for attempt in 1 2 3; do
+           nohup .caches/syncstorage-linux-amd64 --testRunId ${{ env.TMS_TEST_RUN_ID }} --port 49152 \
+           --baseURL ${{ env.TMS_URL }} --privateToken ${{ env.TMS_PRIVATE_TOKEN }}  > service.log 2>&1 &
+           for i in 1 2 3 4 5 6 7 8 9 10; do
+             if curl -sf http://127.0.0.1:49152/health | grep -q "${{ env.TMS_TEST_RUN_ID }}"; then
+               SS_READY=1
+               break
+             fi
+             sleep 1
+           done
+           if [ "$SS_READY" -eq 1 ]; then
+             break
+           fi
+           echo "WARN: sync-storage health failed on attempt ${attempt}, retrying..." >&2
+           pkill -f 'syncstorage-linux-amd64' || true
+           fuser -k 49152/tcp 2>/dev/null || true
            sleep 1
          done
          curl -v http://127.0.0.1:49152/health || true
+         if [ "$SS_READY" -ne 1 ]; then
+           echo "ERROR: sync-storage not healthy on :49152 with testRunId ${{ env.TMS_TEST_RUN_ID }}" >&2
+           cat service.log || true
+           exit 1
+         fi
 
          eval "${{ matrix.test_command }}" || true #ignore error code
 
          sleep 1
-         curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
+         curl -v "http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }}" --max-time 100 || true
+         curl -v "http://127.0.0.1:49152/force-completion?testRunId=${{ env.TMS_TEST_RUN_ID }}" --max-time 30 || true
          cat service.log
 
      - name: Validate
