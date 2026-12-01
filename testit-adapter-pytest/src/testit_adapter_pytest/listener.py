@@ -245,12 +245,19 @@ class TmsListener(object):
                 self.__executable_test.outcome = resolved.outcome
                 self.__executable_test.status_type = resolved.status_type
 
-            if report.failed or report.outcome == 'rerun' or is_xfailed:
+            # Real failures keep traces; xfailed maps to Succeeded — reason only, no stack.
+            if report.failed or report.outcome == 'rerun':
                 self.__executable_test.traces = getattr(report, 'longreprtext', None)
 
-            skip_message = utils.get_skip_message_from_report(report)
-            if skip_message:
-                self.__executable_test.message = skip_message
+            if is_xfailed:
+                self.__executable_test.traces = None
+                xfail_message = utils.get_xfail_message_from_report(report)
+                if xfail_message:
+                    self.__executable_test.message = xfail_message
+            else:
+                skip_message = utils.get_skip_message_from_report(report)
+                if skip_message:
+                    self.__executable_test.message = skip_message
 
             self.__executable_test.duration += report.duration * 1000
 
