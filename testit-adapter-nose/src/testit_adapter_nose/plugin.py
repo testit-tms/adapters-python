@@ -1,5 +1,3 @@
-import os
-
 from nose2.events import Plugin
 
 from testit_python_commons.services import TmsPluginManager
@@ -12,30 +10,11 @@ class TmsPlugin(Plugin):
     commandLineSwitch = (None, 'testit', 'TMS adapter for Nose')
     __listener = None
     __tests_for_launch = None
-    __top_level_directory = None
-    __project_root = None
-
-    def __init__(self, *args, **kwargs):
-        super(TmsPlugin, self).__init__(*args, **kwargs)
-        # Capture before nose2 may chdir into -s start-dir (e.g. tests/).
-        self.__project_root = os.path.abspath(os.getcwd())
-
-    def handleDir(self, event):
-        if not self.__top_level_directory:
-            self.__top_level_directory = event.topLevelDirectory
 
     def startTestRun(self, event):
-        # Prefer parent of nose2 top-level/start-dir so Namespace keeps tests.*
-        # when running `nose2 -s tests` (topLevelDir == .../tests).
-        if self.__top_level_directory:
-            self.__project_root = os.path.dirname(
-                os.path.abspath(self.__top_level_directory))
-
         self.__listener = AdapterListener(
             TmsPluginManager.get_adapter_manager(),
-            TmsPluginManager.get_step_manager(),
-            self.__top_level_directory,
-            self.__project_root)
+            TmsPluginManager.get_step_manager())
 
         TmsPluginManager.get_plugin_manager().register(self.__listener)
 

@@ -1,7 +1,6 @@
 import hashlib
 import logging
 import re
-import os
 from typing import List
 from traceback import format_exception_only
 from nose2 import (
@@ -53,7 +52,7 @@ def get_outcome(event):
     return outcome, message, trace
 
 
-def form_test(item, top_level_directory, project_root: str = None):
+def form_test(item):
     if hasattr(item, '_testFunc'):
         function = item._testFunc
     elif hasattr(item, '_testMethodName'):
@@ -79,7 +78,7 @@ def form_test(item, top_level_directory, project_root: str = None):
         'attachments': [],
         'parameters': get_all_parameters(item),
         'properties': __get_properties_from(function),
-        'namespace': __get_namespace_from(item, function, top_level_directory, project_root),
+        'namespace': __get_namespace_from(item, function),
         'classname': __get_class_name_from(item, function),
         'title': __get_title_from(item, function),
         'description': __get_description_from(item, function),
@@ -89,7 +88,7 @@ def form_test(item, top_level_directory, project_root: str = None):
         'layer': __get_layer_from(item, function),
         'workItemsID': __get_work_item_ids_from(item, function),
         'message': None,
-        'externalKey': __get_fullname(function, top_level_directory, project_root)
+        'externalKey': __get_fullname(function)
     }
 
 
@@ -130,14 +129,11 @@ def __get_description_from(item, function):
     return collect_parameters_in_string_attribute(description, get_all_parameters(item))
 
 
-def __get_namespace_from(item, function, top_level_directory: str, project_root: str = None):
+def __get_namespace_from(item, function):
     namespace = __search_attribute(function, 'test_namespace')
 
     if not namespace:
-        # Prefer filesystem path over function.__module__: nose2 may import the same
-        # file as "test_annotations" or "tests.test_annotations" depending on discovery.
-        return __get_module_path_relative_to_top_level(
-            function, top_level_directory, project_root)
+        return function.__module__
 
     return collect_parameters_in_string_attribute(namespace, get_all_parameters(item))
 
@@ -272,83 +268,8 @@ def __get_work_item_ids_from(item, function):
     return map(str, result) if isinstance(result, __ARRAY_TYPES) else [str(result)]
 
 
-def __get_fullname(function, top_level_directory: str, project_root: str = None):
-    namespace_path = __get_module_path_relative_to_top_level(
-        function, top_level_directory, project_root)
-
-    return __join_nose_test_node([namespace_path, function.__qualname__])
-
-
-def __get_module_path_relative_to_top_level(
-        function, top_level_directory: str, project_root: str = None) -> str:
-    module_file_name = __get_module_file_name_by_test_function(function)
-
-    if not module_file_name:
-        return function.__module__
-
-    absolute_module_file = os.path.abspath(module_file_name)
-    file_without_ext = os.path.splitext(absolute_module_file)[0]
-
-    # nose2 -s tests sets topLevelDir to .../tests; first-wins on that base
-    # drops the tests. prefix. Collect candidate roots and keep the longest
-    # dotted path (e.g. tests.test_annotations over test_annotations).
-    bases = []
-
-    def _add_base(candidate):
-        if not candidate:
-            return
-        base = os.path.abspath(candidate)
-        if base in bases:
-            return
-        if absolute_module_file.startswith(base + os.sep) or absolute_module_file == base:
-            bases.append(base)
-
-    _add_base(project_root)
-    if top_level_directory:
-        top_level = os.path.abspath(top_level_directory)
-        _add_base(os.path.dirname(top_level))
-        _add_base(top_level)
-    if not bases:
-        _add_base(os.getcwd())
-
-    candidates = []
-    for base in bases:
-        try:
-            relative = os.path.relpath(file_without_ext, base)
-        except ValueError:
-            continue
-
-        if relative.startswith('..'):
-            continue
-
-        candidates.append(relative.replace(os.sep, '.'))
-
-    if not candidates:
-        return function.__module__
-
-    return max(candidates, key=lambda path: (path.count('.'), len(path)))
-
-
-def __get_module_file_name_by_test_function(test_function):
-    try:
-        return inspect.getfile(test_function)
-    except (TypeError, OSError):
-        pass
-
-    try:
-        return __import__(test_function.__module__).__file__
-    except Exception:
-        return None
-
-
-def __get_absolute_module_path_by_file_name(module_file_name: str):
-    return os.path.dirname(module_file_name)
-
-
-def __convert_absolute_module_path_to_nose_module_node(absolute_module_path: str, top_level_directory: str):
-    directories_in_project = absolute_module_path.replace(top_level_directory + os.sep, '')
-
-    return directories_in_project.replace(os.sep, '.')
+def __get_fullname(function):
+    return __join_nose_test_node([function.__module__, function.__qualname__])
 
 
 def __join_nose_test_node(test_node_parts: List[str]):
