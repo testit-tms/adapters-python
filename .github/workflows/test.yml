@@ -117,12 +117,7 @@ jobs:
        uses: actions/setup-python@v6
        with:
          python-version: ${{ env.PYTHON_VERSION }}
-     - name: Create TestRun
-       run: |
-         pip3 install ./testit-cli
-         testit testrun create --token ${{ env.TMS_PRIVATE_TOKEN }} --output ${{ env.TEMP_FILE }}
-         echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
-         pip3 uninstall -y -r <(pip freeze)
+     # --- create: empty AT library, then first full upload ---
      - name: Setup environment
        run: |
          dotnet build --configuration Debug --property WarningLevel=0 api-validator-dotnet
@@ -131,7 +126,21 @@ jobs:
          pip3 install -e ./${{ matrix.adapter_name }}
          python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
 
-     - name: Test
+     - name: Clear Project AutoTests
+       env:
+         TMS_TEST_RUN_ID: skip
+       run: |
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
+
+     - name: Create TestRun (create)
+       run: |
+         pip3 install ./testit-cli
+         mkdir -p tmp
+         testit testrun create --token ${{ env.TMS_PRIVATE_TOKEN }} --output ${{ env.TEMP_FILE }}
+         echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
+         pip3 uninstall -y testit-cli || true
+
+     - name: Test (create)
        env:
          # Avoid anonymous GitHub API 403/rate-limit in resolve_sync_storage_version.sh
          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -183,18 +192,19 @@ jobs:
          curl -v "http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }}" --max-time 100 || true
          cat service.log
 
-     - name: Validate
+     - name: Validate (create)
        run: |
-         dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
-     - name: Create TestRun
+     # --- update: subsequent uploads against existing AT library ---
+     - name: Create TestRun (update)
        run: |
          pip3 install ./testit-cli
          testit testrun create --token ${{ env.TMS_PRIVATE_TOKEN }} --output ${{ env.TEMP_FILE }}
          echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
-         pip3 uninstall -y -r <(pip freeze)
+         pip3 uninstall -y testit-cli || true
 
-     - name: Setup environment import realtime false
+     - name: Setup environment import realtime false (update)
        run: |
          dotnet build --configuration Debug --property WarningLevel=0 api-validator-dotnet
          pip3 install -r python-examples/${{ matrix.project_name }}/requirements_ci.txt
@@ -203,7 +213,7 @@ jobs:
          python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
 
 
-     - name: Test import realtime false
+     - name: Test import realtime false (update)
        run: |
          export TMS_IMPORT_REALTIME=false
          cd python-examples/${{ matrix.project_name }}
@@ -222,12 +232,12 @@ jobs:
          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
          cat service.log
 
-     - name: Validate import realtime false
+     - name: Validate import realtime false (update)
        run: |
-         dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
 
-     - name: Test Adapter Mode 2
+     - name: Test Adapter Mode 2 (update)
        env:
          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
        run: |
@@ -250,13 +260,13 @@ jobs:
            cat .caches/syncstorage.log || true
          fi
 
-     - name: Validate Again
+     - name: Validate Again (update)
        run: |
          export TMS_TEST_RUN_ID=skip
-         dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
      # --- Mode 0: full suite, adapter filters by filled test run ---
-     - name: Create filled TestRun Mode 0
+     - name: Create filled TestRun Mode 0 (update)
        if: matrix.supports_mode0
        run: |
          pip3 install ./testit-cli
@@ -271,7 +281,7 @@ jobs:
            --output "${{ env.TEMP_FILE }}"
          echo "TMS_TEST_RUN_ID=$(<${{ env.TEMP_FILE }})" >> $GITHUB_ENV
 
-     - name: Test Adapter Mode 0
+     - name: Test Adapter Mode 0 (update)
        if: matrix.supports_mode0
        run: |
          export TMS_ADAPTER_MODE=0
@@ -294,14 +304,14 @@ jobs:
          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
          cat service.log
 
-     - name: Validate Mode 0
+     - name: Validate Mode 0 (update)
        if: matrix.supports_mode0
        run: |
          export TMS_EXPECTED_EXTERNAL_IDS_FILE="${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}"
-         dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
 
      # --- autotests_filter + mode 1: framework runs only subset ---
-     - name: Create filled TestRun Filter
+     - name: Create filled TestRun Filter (update)
        run: |
          pip3 install ./testit-cli
          mkdir -p tmp
@@ -323,7 +333,7 @@ jobs:
            --output "${{ env.FILTER_FILE }}"
          echo "Filter file:" && cat "${{ env.FILTER_FILE }}"
 
-     - name: Test with autotests_filter
+     - name: Test with autotests_filter (update)
        run: |
          export TMS_ADAPTER_MODE=1
          cd python-examples/${{ matrix.project_name }}
@@ -362,7 +372,7 @@ jobs:
          curl -v http://127.0.0.1:49152/wait-completion?testRunId=${{ env.TMS_TEST_RUN_ID }} --max-time 100 || true
          cat service.log
 
-     - name: Validate Filter
+     - name: Validate Filter (update)
        run: |
          export TMS_EXPECTED_EXTERNAL_IDS_FILE="${GITHUB_WORKSPACE}/${{ env.SUBSET_IDS_FILE }}"
-         dotnet test --configuration Debug --no-build --logger:"console;verbosity=detailed" api-validator-dotnet
+         dotnet test --configuration Debug --no-build --filter "FullyQualifiedName!~ClearProjectAutoTests" --logger:"console;verbosity=detailed" api-validator-dotnet
