@@ -1,6 +1,7 @@
 import hashlib
 import logging
 import re
+import os
 from typing import List
 from traceback import format_exception_only
 from nose2 import (
@@ -52,7 +53,7 @@ def get_outcome(event):
     return outcome, message, trace
 
 
-def form_test(item):
+def form_test(item, top_level_directory):
     if hasattr(item, '_testFunc'):
         function = item._testFunc
     elif hasattr(item, '_testMethodName'):
@@ -88,7 +89,7 @@ def form_test(item):
         'layer': __get_layer_from(item, function),
         'workItemsID': __get_work_item_ids_from(item, function),
         'message': None,
-        'externalKey': __get_fullname(function)
+        'externalKey': __get_fullname(function, top_level_directory)
     }
 
 
@@ -268,12 +269,34 @@ def __get_work_item_ids_from(item, function):
     return map(str, result) if isinstance(result, __ARRAY_TYPES) else [str(result)]
 
 
-def __get_fullname(function):
-    return __join_nose_test_node([function.__module__, function.__qualname__])
+def __get_fullname(function, top_level_directory: str):
+    module_file_name = __get_module_file_name_by_test_function(function)
+
+    if not module_file_name:
+        return __join_nose_test_node([function.__module__, function.__qualname__])
+
+    absolute_module_path = __get_absolute_module_path_by_file_name(module_file_name)
+    module_node = __convert_absolute_module_path_to_nose_module_node(absolute_module_path, top_level_directory)
+
+    return __join_nose_test_node([module_node, function.__module__, function.__qualname__])
+
+
+def __get_module_file_name_by_test_function(test_function):
+    return __import__(test_function.__module__).__file__
+
+
+def __get_absolute_module_path_by_file_name(module_file_name: str):
+    return os.path.dirname(module_file_name)
+
+
+def __convert_absolute_module_path_to_nose_module_node(absolute_module_path: str, top_level_directory: str):
+    directories_in_project = absolute_module_path.replace(top_level_directory + os.sep, '')
+
+    return directories_in_project.replace(os.sep, '.')
 
 
 def __join_nose_test_node(test_node_parts: List[str]):
-    return ".".join(part for part in test_node_parts if part)
+    return ".".join(test_node_parts)
 
 
 def __search_attribute(function, attribute):
