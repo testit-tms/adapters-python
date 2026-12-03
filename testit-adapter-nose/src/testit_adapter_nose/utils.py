@@ -276,7 +276,11 @@ def __get_fullname(function, top_level_directory: str):
         return __join_nose_test_node([function.__module__, function.__qualname__])
 
     absolute_module_path = __get_absolute_module_path_by_file_name(module_file_name)
-    module_node = __convert_absolute_module_path_to_nose_module_node(absolute_module_path, top_level_directory)
+    module_node = __convert_absolute_module_path_to_nose_module_node(
+        absolute_module_path, top_level_directory)
+
+    if module_node is None:
+        return __join_nose_test_node([function.__module__, function.__qualname__])
 
     return __join_nose_test_node([module_node, function.__module__, function.__qualname__])
 
@@ -289,14 +293,46 @@ def __get_absolute_module_path_by_file_name(module_file_name: str):
     return os.path.dirname(module_file_name)
 
 
-def __convert_absolute_module_path_to_nose_module_node(absolute_module_path: str, top_level_directory: str):
-    directories_in_project = absolute_module_path.replace(top_level_directory + os.sep, '')
+def __normalize_path(path: str) -> str:
+    normalized = os.path.normpath(os.path.abspath(path))
+    if os.name == 'nt':
+        normalized = os.path.normcase(normalized)
+    return normalized
 
-    return directories_in_project.replace(os.sep, '.')
+
+def __convert_absolute_module_path_to_nose_module_node(
+        absolute_module_path: str, top_level_directory: str):
+    if not top_level_directory:
+        return None
+
+    file_dir = __normalize_path(absolute_module_path)
+    top_level = __normalize_path(top_level_directory)
+
+    try:
+        relative = os.path.relpath(file_dir, top_level)
+    except ValueError:
+        return None
+
+    if relative == os.curdir:
+        project_root = os.path.dirname(top_level)
+        if not project_root or project_root == top_level:
+            return ''
+        try:
+            relative = os.path.relpath(file_dir, project_root)
+        except ValueError:
+            return None
+
+    if relative.startswith('..'):
+        return None
+
+    if relative == os.curdir:
+        return ''
+
+    return relative.replace(os.sep, '.')
 
 
 def __join_nose_test_node(test_node_parts: List[str]):
-    return ".".join(test_node_parts)
+    return ".".join(part for part in test_node_parts if part)
 
 
 def __search_attribute(function, attribute):
