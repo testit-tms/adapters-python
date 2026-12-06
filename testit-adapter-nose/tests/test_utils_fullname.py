@@ -61,7 +61,7 @@ def test_convert_when_toplevel_equals_file_dir_returns_tests(nose_layout):
     assert node == "tests"
 
 
-def test_fullname_when_toplevel_is_project_root(nose_layout):
+def test_fullname_when_toplevel_is_project_root_short_module(nose_layout):
     function = _make_test_function("test_annotations")
     top_level = nose_layout["project_root"]
 
@@ -70,6 +70,19 @@ def test_fullname_when_toplevel_is_project_root(nose_layout):
     assert fullname == (
         "tests.test_annotations.test_with_all_decorators_failed"
     )
+
+
+def test_fullname_when_module_already_includes_path_node_no_double_tests(nose_layout):
+    """Discovery without -s: __module__ is tests.test_* — do not prepend tests again."""
+    function = _make_test_function("tests.test_annotations")
+    top_level = nose_layout["project_root"]
+
+    fullname = utils.__get_fullname(function, top_level)
+
+    assert fullname == (
+        "tests.test_annotations.test_with_all_decorators_failed"
+    )
+    assert not fullname.startswith("tests.tests.")
 
 
 def test_join_skips_empty_parts():

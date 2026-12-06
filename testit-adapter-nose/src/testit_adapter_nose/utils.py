@@ -282,7 +282,13 @@ def __get_fullname(function, top_level_directory: str):
     if module_node is None:
         return __join_nose_test_node([function.__module__, function.__qualname__])
 
-    return __join_nose_test_node([module_node, function.__module__, function.__qualname__])
+    module_name = function.__module__
+
+    if not module_node or module_name == module_node or module_name.startswith(
+            module_node + '.'):
+        return __join_nose_test_node([module_name, function.__qualname__])
+
+    return __join_nose_test_node([module_node, module_name, function.__qualname__])
 
 
 def __get_module_file_name_by_test_function(test_function):
