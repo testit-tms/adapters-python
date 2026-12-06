@@ -67,7 +67,7 @@ jobs:
            project_name: nose
            filter_framework: nose
            supports_mode0: false
-           test_command: 'nose2 --testit'
+           test_command: 'nose2 --testit -s tests'
          - adapter_name: testit-adapter-pytest
            configuration_id: PYTEST_CONFIGURATION_ID
            project_id: PYTEST_PROJECT_ID
@@ -357,7 +357,7 @@ jobs:
              behave "$(cat "$FILTER_FILE_PATH")" -f testit_adapter_behave.formatter:AdapterFormatter || true
              ;;
            nose)
-             nose2 $(cat "$FILTER_FILE_PATH") --testit || true
+             nose2 -s tests $(cat "$FILTER_FILE_PATH") --testit || true
              ;;
            robotframework)
              robot $(cat "$FILTER_FILE_PATH") -v testit tests || true
