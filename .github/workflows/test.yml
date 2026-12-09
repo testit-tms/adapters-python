@@ -67,9 +67,7 @@ jobs:
            test_command: 'behave -f testit_adapter_behave.formatter:AdapterFormatter'
            filter_framework: behave
            supports_mode0: true
-           wi_rewrite_files: >-
-             python-examples/behave/wi_ids.py
-             python-examples/behave/features/annotation-tests.feature
+           wi_rewrite_files: python-examples/behave/features/annotation-tests.feature
          - adapter_name: testit-adapter-nose
            project_name: nose
            filter_framework: nose
@@ -89,7 +87,7 @@ jobs:
            test_command: 'robot -v testit tests'
            filter_framework: robotframework
            supports_mode0: true
-           wi_rewrite_files: ""
+           wi_rewrite_files: python-examples/robotFramework/tests/test_annotations.robot
    env:
      TMS_TEST_RUN_NAME: ${{ matrix.project_name }} TestRun
      TMS_EXPECTED_DIR: ${{ matrix.project_name }}
