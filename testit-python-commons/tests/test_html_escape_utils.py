@@ -90,6 +90,25 @@ class TestHtmlEscapeUtils(unittest.TestCase):
         self.assertEqual(result.autoTestExternalId, "<auto-test-camel>")
         self.assertEqual(result.description, "&lt;script&gt;alert('xss')&lt;/script&gt;")
 
+    def test_escape_preserves_pytest_dumps_and_escapes_xss(self):
+        """XSS tags escape; pytest object dumps / <module> / -> stay raw (TMS header)."""
+        dump = (
+            "self = <tests.api.TestFindPerson object at 0x7f7580519b90>\n"
+            "def bk_user_with_yo(self, api_clients: ApiClients) -> UserData:\n"
+            ">       operators.iapi_bk.perform_iapi_user_registration(\n"
+            'File "<stdin>", line 1, in <module>'
+        )
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(dump), dump)
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags('<script>alert(1)</script>'),
+            "&lt;script&gt;alert(1)&lt;/script&gt;",
+        )
+        mixed = 'self = <Foo object at 0x1> and <script>x</script>'
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags(mixed),
+            "self = <Foo object at 0x1> and &lt;script&gt;x&lt;/script&gt;",
+        )
+
     def test_escape_html_in_object_list(self):
         """Test HTML escaping in list of objects"""
         test_list = [
