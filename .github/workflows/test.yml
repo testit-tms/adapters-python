@@ -73,7 +73,9 @@ jobs:
            filter_framework: nose
            supports_mode0: false
            test_command: 'nose2 --testit'
-           wi_rewrite_files: python-examples/nose/tests/test_annotations.py
+           wi_rewrite_files: >-
+             python-examples/nose/tests/test_annotations.py
+             python-examples/nose/tests/test_methods.py
          - adapter_name: testit-adapter-pytest
            project_name: pytest
            test_command: 'pytest --testit'
@@ -106,6 +108,7 @@ jobs:
        uses: actions/checkout@v6
        with:
          repository: testit-tms/python-examples
+         ref: feat/TMS-38946
          path: python-examples
      - name: Setup dotnet
        uses: actions/setup-dotnet@v5
