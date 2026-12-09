@@ -207,5 +207,200 @@ class TestHtmlEscapeUtils(unittest.TestCase):
         )
 
 
+class TestHtmlEscapeCornerCases(unittest.TestCase):
+    """TMS-40602: corner cases for tag detection vs pytest / traceback noise."""
+
+    def test_empty_and_whitespace(self):
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(""), "")
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags("   "), "   ")
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags("\n\t"), "\n\t")
+
+    def test_comparisons_and_arrows_unchanged(self):
+        cases = [
+            "a < b",
+            "a > b",
+            "a <= b && b >= c",
+            "x -> y",
+            "x => y",
+            ">> redirect",
+            "<< shift",
+            "1 < 2 < 3",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_pytest_failure_marker_unchanged(self):
+        # pytest uses a lone '>' as the failure caret
+        text = "E       AssertionError\n>       assert False"
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_python_special_frames_unchanged(self):
+        cases = [
+            "in <module>",
+            "in <lambda>",
+            "in <listcomp>",
+            "in <genexpr>",
+            "in <setcomp>",
+            "in <dictcomp>",
+            'File "<stdin>", line 1',
+            'File "<string>", line 1',
+            "File \"<stdin>\", line 1, in <module>",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_python_object_and_function_reprs_unchanged(self):
+        cases = [
+            "<Foo object at 0x1>",
+            "<tests.api.TestFindPerson object at 0x7f7580519b90>",
+            "<function foo at 0x7f757e9d0750>",
+            "<bound method A.b of <A object at 0x2>>",
+            "<class 'str'>",
+            "ApiClients(arm=<CftClientExtended object at 0x3>)",
+            "operators = Operators(iapi_bk=<CustomerRegistration object at 0x4>)",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_type_hint_arrow_in_fixture_signature(self):
+        text = "def bk_user_with_yo(self, api_clients: ApiClients, operators: Operators) -> UserData:"
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_tms40602_fixture_header_sample(self):
+        """Reproduce the TMS-40602 report-header dump shape."""
+        header = (
+            "self = <tests.tests_ru.tests_cft.api.test_find_person.TestFindPerson object at 0x7f7580519b90>\n"
+            "api_clients = ApiClients(arm=ArmClients(cft=<core.clients.arm_clients.cft_client.CftClientExtended "
+            "object at 0x7f757edec590>), user_factory=<qa_user_factory_operator.user_factory_client."
+            "UserFactoryClient object at 0x7f757e9d0750>)\n"
+            "operators = Operators(iapi_bk=<qa_bindomer_client.operators.customer_registration_operators."
+            "customer_registration_iapi_bk_operator object at 0x7f757e8c87d0>, "
+            "fees_operator=<qa_arm_clients.fees_operator.FeesOperator object at 0x7f757e8cb0d0>, "
+            "emul_tsoid_operator=None)\n"
+            "@pytest.fixture(scope=\"class\")\n"
+            "def bk_user_with_yo(self, api_clients: ApiClients, operators: Operators) -> UserData:\n"
+            ">       operators.iapi_bk.perform_iapi_user_registration(\n"
+        )
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(header), header)
+        self.assertNotIn("&lt;", HtmlEscapeUtils.escape_html_tags(header))
+        self.assertNotIn("&gt;", HtmlEscapeUtils.escape_html_tags(header))
+
+    def test_self_closing_and_uppercase_tags(self):
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags("<BR/>"), "&lt;BR/&gt;")
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags("<IMG SRC=x>"), "&lt;IMG SRC=x&gt;")
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags("<Script>alert(1)</Script>"),
+            "&lt;Script&gt;alert(1)&lt;/Script&gt;",
+        )
+
+    def test_tags_with_double_and_single_quoted_attrs(self):
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags('<a href="https://x.test">'),
+            '&lt;a href="https://x.test"&gt;',
+        )
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags("<a href='https://x.test'>"),
+            "&lt;a href='https://x.test'&gt;",
+        )
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags('<img src=x onerror=alert(1)>'),
+            '&lt;img src=x onerror=alert(1)&gt;',
+        )
+
+    def test_nested_and_multiple_tags(self):
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags("<b><i>x</i></b>"),
+            "&lt;b&gt;&lt;i&gt;x&lt;/i&gt;&lt;/b&gt;",
+        )
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags("a <b>b</b> c <i>d</i>"),
+            "a &lt;b&gt;b&lt;/b&gt; c &lt;i&gt;d&lt;/i&gt;",
+        )
+
+    def test_mixed_math_and_html_only_tags_escaped(self):
+        text = "value < 10 and <b>bold</b> and value > 1"
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags(text),
+            "value < 10 and &lt;b&gt;bold&lt;/b&gt; and value > 1",
+        )
+
+    def test_comment_and_doctype_like_forms(self):
+        # Leading '!' is not a letter tag name start in our pattern → leave alone
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags("<!-- comment -->"), "<!-- comment -->")
+        self.assertEqual(
+            HtmlEscapeUtils.escape_html_tags("<!DOCTYPE html>"),
+            "<!DOCTYPE html>",
+        )
+
+    def test_incomplete_and_broken_brackets(self):
+        cases = [
+            "<",
+            ">",
+            "<<",
+            ">>",
+            "<div",
+            "div>",
+            "</",
+            "</>",
+            "< div>",
+            "<1tag>",
+        ]
+        for text in cases:
+            with self.subTest(text=text):
+                self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_ampersand_alone_unchanged(self):
+        text = "Tom & Jerry &lt;already&gt;"
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_idempotent_when_only_entities(self):
+        text = "Already &lt;div&gt; and &lt;/div&gt;"
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(text), text)
+
+    def test_no_escape_env_case_insensitive(self):
+        for value in ("TRUE", "True", "true"):
+            os.environ[HtmlEscapeUtils.NO_ESCAPE_HTML_ENV_VAR] = value
+            try:
+                raw = "<script>x</script>"
+                self.assertEqual(HtmlEscapeUtils.escape_html_tags(raw), raw)
+            finally:
+                del os.environ[HtmlEscapeUtils.NO_ESCAPE_HTML_ENV_VAR]
+
+    def test_escape_html_in_object_none_and_empty_list(self):
+        self.assertIsNone(HtmlEscapeUtils.escape_html_in_object(None))
+        self.assertIsNone(HtmlEscapeUtils.escape_html_in_object_list(None))
+        self.assertEqual(HtmlEscapeUtils.escape_html_in_object_list([]), [])
+
+    def test_nested_dict_and_list_escaping(self):
+        payload = {
+            "outer": {
+                "msg": "ok < 1",
+                "html": "<span>x</span>",
+                "items": ["safe", "<b>y</b>", "<Foo object at 0x9>"],
+            }
+        }
+        result = HtmlEscapeUtils.escape_html_in_object(payload)
+        self.assertEqual(result["outer"]["msg"], "ok < 1")
+        self.assertEqual(result["outer"]["html"], "&lt;span&gt;x&lt;/span&gt;")
+        self.assertEqual(result["outer"]["items"][0], "safe")
+        self.assertEqual(result["outer"]["items"][1], "&lt;b&gt;y&lt;/b&gt;")
+        self.assertEqual(result["outer"]["items"][2], "<Foo object at 0x9>")
+
+    def test_message_and_traces_path_same_as_escape_html_tags(self):
+        """TestResult.set_message/set_traces delegate to escape_html_tags."""
+        dump = "self = <Bar object at 0x5>\nin <module>\ndef f() -> T:"
+        xss_and_dump = '<img src=x onerror=alert(1)>\n' + dump
+
+        self.assertEqual(HtmlEscapeUtils.escape_html_tags(dump), dump)
+        traces = HtmlEscapeUtils.escape_html_tags(xss_and_dump)
+        self.assertIn("&lt;img", traces)
+        self.assertIn("<Bar object at 0x5>", traces)
+        self.assertIn("in <module>", traces)
+        self.assertIn("-> T", traces)
+
+
 if __name__ == '__main__':
     unittest.main()
