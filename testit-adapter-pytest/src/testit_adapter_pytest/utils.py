@@ -501,5 +501,32 @@ def get_skip_message_from_report(report) -> str or None:
     return skip_repr if skip_repr else None
 
 
+def get_failure_message_from_report(report) -> str or None:
+    """
+    Short failure text for the TMS Message field (red banner).
+    Prefer pytest report.longrepr.reprcrash.message (like Playwright error.message);
+    fall back to longreprtext when reprcrash is unavailable.
+    """
+    if report is None:
+        return None
+
+    longrepr = getattr(report, 'longrepr', None)
+    if longrepr is not None:
+        crash = getattr(longrepr, 'reprcrash', None)
+        if crash is not None:
+            crash_message = getattr(crash, 'message', None)
+            if crash_message:
+                return str(crash_message)
+
+    longreprtext = getattr(report, 'longreprtext', None)
+    if longreprtext:
+        return str(longreprtext)
+
+    if longrepr is not None:
+        return str(longrepr)
+
+    return None
+
+
 def get_message(etype, value):
     return '\n'.join(format_exception_only(etype, value)) if etype or value else None

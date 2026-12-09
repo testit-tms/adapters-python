@@ -247,6 +247,12 @@ class TmsListener(object):
 
             if report.failed or report.outcome == 'rerun' or is_xfailed:
                 self.__executable_test.traces = getattr(report, 'longreprtext', None)
+                # Fill Message (red banner) like Playwright getStatusDetails().message.
+                # Do not overwrite an explicit testit.addMessage(...) call.
+                if not self.__executable_test.message:
+                    failure_message = utils.get_failure_message_from_report(report)
+                    if failure_message:
+                        self.__executable_test.message = failure_message
 
             skip_message = utils.get_skip_message_from_report(report)
             if skip_message:
