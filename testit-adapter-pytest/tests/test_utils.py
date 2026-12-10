@@ -1,8 +1,11 @@
 import pytest
 
+from types import SimpleNamespace
+
 from testit_adapter_pytest.utils import (
     collect_parameters_in_string_attribute,
     get_all_parameters,
+    get_failure_message_from_report,
     get_parameter,
     get_skip_message_from_report,
 )
@@ -70,4 +73,31 @@ def test_get_skip_message_from_parametrize_skip_report():
     assert get_skip_message_from_report(report) == (
         "('/path/tests/test_annotations.py', 141, 'Skipped: bug test')"
     )
+
+
+def test_get_failure_message_prefers_reprcrash_message():
+    report = SimpleNamespace(
+        longrepr=SimpleNamespace(
+            reprcrash=SimpleNamespace(message='AssertionError: Девочки, вы упали'),
+        ),
+        longreprtext='full\ntraceback\nAssertionError: Девочки, вы упали',
+    )
+
+    assert get_failure_message_from_report(report) == (
+        'AssertionError: Девочки, вы упали'
+    )
+
+
+def test_get_failure_message_falls_back_to_longreprtext():
+    report = SimpleNamespace(
+        longrepr=SimpleNamespace(),
+        longreprtext='E   AssertionError: fallback',
+    )
+
+    assert get_failure_message_from_report(report) == 'E   AssertionError: fallback'
+
+
+def test_get_failure_message_none_report_returns_none():
+    assert get_failure_message_from_report(None) is None
+    assert get_failure_message_from_report(SimpleNamespace(longrepr=None, longreprtext=None)) is None
 
