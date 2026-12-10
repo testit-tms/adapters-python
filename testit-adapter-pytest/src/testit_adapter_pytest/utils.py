@@ -495,10 +495,24 @@ def get_skip_message_from_report(report) -> str or None:
         return None
     if not (getattr(report, 'skipped', False) or report.outcome == 'skipped'):
         return None
+    # xfail is reported as skipped; reason belongs in message, not longrepr traceback.
+    if hasattr(report, 'wasxfail'):
+        return get_xfail_message_from_report(report)
     if report.longrepr is not None:
         return str(report.longrepr)
     skip_repr = getattr(report, 'longreprtext', None)
     return skip_repr if skip_repr else None
+
+
+def get_xfail_message_from_report(report) -> str or None:
+    """Short reason for expected failure (wasxfail / mark reason), not the traceback."""
+    if report is None or not hasattr(report, 'wasxfail'):
+        return None
+    reason = getattr(report, 'wasxfail', None)
+    if reason is None:
+        return None
+    reason_text = str(reason).strip()
+    return reason_text if reason_text else None
 
 
 def get_message(etype, value):

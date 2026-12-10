@@ -37,9 +37,7 @@
 
 ### 1.2 CI Nose: namespace vs эталон api-validator
 
-**Проблема:** `nose2 --testit` из корня `python-examples/nose` даёт `__module__` = `tests.test_annotations`, а Expected в api-validator ждёт `test_annotations` → падает `CheckTestResults` на `actual.AutoTest.Namespace`.
-
-**Фикс:** в CI `nose2 --testit -s tests` — discovery из `tests/`, короткие имена как у golden (и как у pytest-контракта). Адаптер не «стрипает» `tests.` — выровнен **discovery**, не модель.
+**Эталон:** Expected namespace = `tests.test_*`. CI: `nose2 --testit` из корня `python-examples/nose` (без `-s`) → `__module__` = `tests.test_*`. Адаптер берёт namespace из `function.__module__`. externalKey = `tests.test_*....` (fullname dedupe: не удваивать path node, если он уже в `__module__`).
 
 ---
 
@@ -108,12 +106,12 @@
 |---|----------|-------|-------|
 | N1 | CI `test_command` и cwd совпадают с тем, как снимали/держите Expected | | |
 | N2 | Фактический `AutoTest.Namespace` (и classname при наличии) = Expected байт-в-байт | | |
-| N3 | Нет сюрприза `tests.` / `src.` префикса, если эталон короткое имя модуля | | |
+| N3 | Namespace совпадает с `__module__` discovery (для Nose examples без `-s` — `tests.test_*`) | | |
 | N4 | `CheckAutoTests` и `CheckTestResults` оба зелёные (ошибка часто в nested `actual.AutoTest.Namespace`) | | |
-| N5 | При расхождении сначала чинят **discovery/start-dir/cwd** (как `-s tests`), не strip в адаптере | | |
-| N6 | README examples и CI-команда согласованы по start-dir | | |
+| N5 | При расхождении сначала чинят **discovery/cwd** под Expected, не path-эвристики в namespace | | |
+| N6 | README examples и CI-команда согласованы | | |
 
-**Python Nose эталон этой ветки:** `nose2 --testit -s tests`.
+**Python Nose эталон этой ветки:** `nose2 --testit`.
 
 ### Pytest xfail → TMS Outcome (TMS-26367)
 

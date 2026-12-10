@@ -82,9 +82,10 @@ class TestPytestRuntestLogreportXfail:
             outcome='skipped',
             passed=False,
             failed=False,
-            wasxfail='expected',
+            skipped=True,
+            wasxfail='deliberate fail',
             duration=0.01,
-            longrepr=None,
+            longrepr='full traceback longrepr',
             longreprtext='xfail traceback',
         )
 
@@ -92,7 +93,8 @@ class TestPytestRuntestLogreportXfail:
 
         assert executable_test.outcome == OUTCOME_XFAILED
         assert executable_test.status_type == StatusType.SUCCEEDED
-        assert executable_test.traces == 'xfail traceback'
+        assert executable_test.traces is None
+        assert executable_test.message == 'deliberate fail'
 
     def test_logreport_sets_xpassed_non_strict(self):
         listener, executable_test = self._make_listener()
