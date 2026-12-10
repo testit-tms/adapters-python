@@ -72,3 +72,57 @@ class AdapterListener(object):
     def create_attachment(self, body, name: str):
         if self.__executable_test:
             self.__executable_test['attachments'] += self.__adapter_manager.create_attachment(body, name)
+
+    @adapter.hookimpl
+    def add_work_item_id(self, test_work_item_id: str):
+        if self.__executable_test:
+            work_item_ids = self.__executable_test['workItemsID']
+            if not isinstance(work_item_ids, list):
+                work_item_ids = list(work_item_ids)
+                self.__executable_test['workItemsID'] = work_item_ids
+            work_item_ids.append(test_work_item_id)
+
+    @adapter.hookimpl
+    def add_display_name(self, test_display_name: str):
+        if self.__executable_test:
+            self.__executable_test['autoTestName'] = test_display_name
+
+    @adapter.hookimpl
+    def add_namespace(self, test_namespace: str):
+        if self.__executable_test:
+            self.__executable_test['namespace'] = test_namespace
+
+    @adapter.hookimpl
+    def add_classname(self, test_classname: str):
+        if self.__executable_test:
+            self.__executable_test['classname'] = test_classname
+
+    @adapter.hookimpl
+    def add_external_id(self, test_external_id: str):
+        if self.__executable_test:
+            self.__executable_test['externalID'] = test_external_id
+
+    @adapter.hookimpl
+    def add_title(self, test_title: str):
+        if self.__executable_test:
+            self.__executable_test['title'] = str(test_title)
+
+    @adapter.hookimpl
+    def add_description(self, test_description: str):
+        if self.__executable_test:
+            self.__executable_test['description'] = test_description
+
+    @adapter.hookimpl
+    def add_label(self, test_label: str):
+        if self.__executable_test:
+            self.__executable_test['labels'].append({'name': test_label})
+
+    @adapter.hookimpl
+    def add_tag(self, test_tag: str):
+        if self.__executable_test:
+            self.__executable_test['tags'].append(test_tag)
+
+    @adapter.hookimpl
+    def add_parameter(self, name: str, value: str):
+        if self.__executable_test:
+            self.__executable_test['parameters'][name] = value
