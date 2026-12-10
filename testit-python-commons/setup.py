@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-VERSION = "5.2.9"
+VERSION = "5.2.10"
 
 setup(
     name='testit-python-commons',
