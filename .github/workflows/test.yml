@@ -8,6 +8,7 @@ on:
        - "testit-adapter-nose/**"
        - "testit-adapter-pytest/**"
        - "testit-adapter-robotframework/**"
+       - "testit-adapter-appium/**"
        - "testit-python-commons/**"
        - "requirements.txt"
        - ".github/**/test.yml"
@@ -90,6 +91,22 @@ jobs:
            filter_framework: robotframework
            supports_mode0: true
            wi_rewrite_files: python-examples/robotFramework/tests/test_annotations.robot
+         - adapter_name: testit-adapter-pytest
+           project_name: appium
+           companion_adapter: testit-adapter-appium
+           test_command: 'pytest --testit'
+           filter_framework: pytest
+           supports_mode0: true
+           needs_appium: true
+           wi_rewrite_files: ""
+         - adapter_name: testit-adapter-nose
+           project_name: appium-nose
+           companion_adapter: testit-adapter-appium
+           test_command: 'nose2 --testit'
+           filter_framework: nose
+           supports_mode0: false
+           needs_appium: true
+           wi_rewrite_files: ""
    env:
      TMS_TEST_RUN_NAME: ${{ matrix.project_name }} TestRun
      TMS_EXPECTED_DIR: ${{ matrix.project_name }}
@@ -103,11 +120,13 @@ jobs:
          repository: testit-tms/api-validator-dotnet
          token: ${{ env.GITHUB_PAT }}
          path: api-validator-dotnet
+         ref: feat/TMS-42677
      - name: Checkout python-examples
        uses: actions/checkout@v6
        with:
          repository: testit-tms/python-examples
          path: python-examples
+         ref: feat/TMS-42677
      - name: Setup dotnet
        uses: actions/setup-dotnet@v5
        with:
@@ -116,6 +135,32 @@ jobs:
        uses: actions/setup-python@v6
        with:
          python-version: ${{ env.PYTHON_VERSION }}
+     - name: Setup Node
+       if: matrix.needs_appium == true
+       uses: actions/setup-node@v4
+       with:
+         node-version: 20
+     - name: Setup Chrome
+       if: matrix.needs_appium == true
+       uses: browser-actions/setup-chrome@v1
+       with:
+         chrome-version: stable
+     - name: Setup Appium Server
+       if: matrix.needs_appium == true
+       run: |
+         npm i -g appium
+         appium driver install chromium
+         nohup appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+         for i in $(seq 1 30); do
+           if curl -sf http://127.0.0.1:4723/status >/dev/null; then
+             echo "Appium is ready"
+             break
+           fi
+           sleep 1
+         done
+         curl -sf http://127.0.0.1:4723/status || (cat appium.log; exit 1)
+         echo "APPIUM_URL=http://127.0.0.1:4723" >> $GITHUB_ENV
+         echo "APPIUM_CHROME_ARGS=--headless=new --no-sandbox --disable-dev-shm-usage --disable-gpu --remote-allow-origins=*" >> $GITHUB_ENV
      # --- create: empty AT library, then first full upload ---
      - name: Setup environment
        run: |
@@ -123,6 +168,9 @@ jobs:
          pip3 install -r python-examples/${{ matrix.project_name }}/requirements_ci.txt
          pip3 install -e ./testit-python-commons
          pip3 install -e ./${{ matrix.adapter_name }}
+         if [ -n "${{ matrix.companion_adapter }}" ]; then
+           pip3 install -e ./${{ matrix.companion_adapter }}
+         fi
          pip3 install testit-cli
          python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
 
@@ -223,6 +271,9 @@ jobs:
          pip3 install -r python-examples/${{ matrix.project_name }}/requirements_ci.txt
          pip3 install -e ./testit-python-commons
          pip3 install -e ./${{ matrix.adapter_name }}
+         if [ -n "${{ matrix.companion_adapter }}" ]; then
+           pip3 install -e ./${{ matrix.companion_adapter }}
+         fi
          python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
 
 
