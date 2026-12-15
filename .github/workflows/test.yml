@@ -139,7 +139,7 @@ jobs:
        if: matrix.needs_appium == true
        uses: actions/setup-node@v4
        with:
-         node-version: 20
+         node-version: 22
      - name: Setup Appium Server
        if: matrix.needs_appium == true
        run: |
