@@ -91,20 +91,20 @@ jobs:
            filter_framework: robotframework
            supports_mode0: true
            wi_rewrite_files: python-examples/robotFramework/tests/test_annotations.robot
-         - adapter_name: testit-adapter-pytest
-           project_name: appium
-           companion_adapter: testit-adapter-appium
-           test_command: 'pytest --testit'
-           filter_framework: pytest
-           supports_mode0: true
-           needs_appium: true
-           wi_rewrite_files: ""
          - adapter_name: testit-adapter-nose
-           project_name: appium-nose
+           project_name: appium
            companion_adapter: testit-adapter-appium
            test_command: 'nose2 --testit'
            filter_framework: nose
            supports_mode0: false
+           needs_appium: true
+           wi_rewrite_files: ""
+         - adapter_name: testit-adapter-pytest
+           project_name: appium-pytest
+           companion_adapter: testit-adapter-appium
+           test_command: 'pytest --testit'
+           filter_framework: pytest
+           supports_mode0: true
            needs_appium: true
            wi_rewrite_files: ""
    env:
@@ -140,11 +140,6 @@ jobs:
        uses: actions/setup-node@v4
        with:
          node-version: 20
-     - name: Setup Chrome
-       if: matrix.needs_appium == true
-       uses: browser-actions/setup-chrome@v1
-       with:
-         chrome-version: stable
      - name: Setup Appium Server
        if: matrix.needs_appium == true
        run: |
