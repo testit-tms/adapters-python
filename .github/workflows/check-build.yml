@@ -18,6 +18,7 @@ jobs:
             testit-adapter-nose,
             testit-adapter-pytest,
             testit-adapter-robotframework,
+            testit-adapter-appium,
             testit-python-commons
         ]
 

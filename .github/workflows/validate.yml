@@ -6,6 +6,7 @@ on:
       - "testit-adapter-nose/**"
       - "testit-adapter-pytest/**"
       - "testit-adapter-robotframework/**"
+      - "testit-adapter-appium/**"
       #- "testit-python-commons/**"
       - "requirements.txt"
       - ".github/workflows/validate.yml"
@@ -27,6 +28,7 @@ jobs:
           testit-adapter-nose,
           testit-adapter-pytest,
           testit-adapter-robotframework,
+          testit-adapter-appium,
           #testit-python-commons # temporarily disabled
         ]
     steps:
