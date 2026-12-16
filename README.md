@@ -17,6 +17,10 @@ Robotframework: [![Release
 Status](https://img.shields.io/pypi/v/testit-adapter-robotframework?style=plastic)](https://pypi.python.org/pypi/testit-adapter-robotframework)
 [![Downloads](https://img.shields.io/pypi/dm/testit-adapter-robotframework?style=plastic)](https://pypi.python.org/pypi/testit-adapter-robotframework)
 
+Appium: [![Release
+Status](https://img.shields.io/pypi/v/testit-adapter-appium?style=plastic)](https://pypi.python.org/pypi/testit-adapter-appium)
+[![Downloads](https://img.shields.io/pypi/dm/testit-adapter-appium?style=plastic)](https://pypi.python.org/pypi/testit-adapter-appium)
+
 Commons: [![Release
 Status](https://img.shields.io/pypi/v/testit-python-commons?style=plastic)](https://pypi.python.org/pypi/testit-python-commons)
 [![Downloads](https://img.shields.io/pypi/dm/testit-python-commons?style=plastic)](https://pypi.python.org/pypi/testit-python-commons)
@@ -24,22 +28,22 @@ Status](https://img.shields.io/pypi/v/testit-python-commons?style=plastic)](http
 
 ## Compatibility
 
-| Test IT | Behave         | Nose           | Pytest         | RobotFramework |
-|---------|----------------|----------------|----------------|----------------|
-| 3.5     | 2.0            | 2.0            | 2.0            | 2.0            |
-| 4.0     | 2.1            | 2.1            | 2.1            | 2.1            |
-| 4.5     | 2.5            | 2.5            | 2.5            | 2.5            |
-| 4.6     | 2.8            | 2.8            | 2.8            | 2.8            |
-| 5.0     | 3.2            | 3.2            | 3.2            | 3.2            |
-| 5.2     | 3.3            | 3.3            | 3.3            | 3.3            |
-| 5.3     | 3.6.1.post530  | 3.6.1.post530  | 3.6.1.post530  | 3.6.1.post530  |
-| 5.4     | 3.6.6.post540  | 3.6.6.post540  | 3.6.6.post540  | 3.6.6.post540  |
-| 5.5     | 3.10.1.post550 | 3.10.1.post550 | 3.10.1.post550 | 3.10.1.post550 |
-| 5.6     | 3.11.6.post560 | 3.11.6.post560 | 3.11.6.post560 | 3.11.6.post560 |
-| 5.7     | 4.2.1.post570  | 4.2.1.post570  | 4.2.1.post570  | 4.2.1.post570  |
-| 5.8     | 4.3.0.post580  | 4.3.0.post580  | 4.3.0.post580  | 4.3.0.post580  |
-| 6.0     | 5.1.10.post600 | 5.1.10.post600 | 5.1.10.post600 | 5.1.10.post600 |
-| Cloud   | 4.2.0 +        | 4.2.0 +        | 4.2.0 +        | 4.2.0 +        |
+| Test IT | Behave         | Nose           | Pytest         | RobotFramework | Appium         |
+|---------|----------------|----------------|----------------|----------------|----------------|
+| 3.5     | 2.0            | 2.0            | 2.0            | 2.0            | -              |
+| 4.0     | 2.1            | 2.1            | 2.1            | 2.1            | -              |
+| 4.5     | 2.5            | 2.5            | 2.5            | 2.5            | -              |
+| 4.6     | 2.8            | 2.8            | 2.8            | 2.8            | -              |
+| 5.0     | 3.2            | 3.2            | 3.2            | 3.2            | -              |
+| 5.2     | 3.3            | 3.3            | 3.3            | 3.3            | -              |
+| 5.3     | 3.6.1.post530  | 3.6.1.post530  | 3.6.1.post530  | 3.6.1.post530  | -              |
+| 5.4     | 3.6.6.post540  | 3.6.6.post540  | 3.6.6.post540  | 3.6.6.post540  | -              |
+| 5.5     | 3.10.1.post550 | 3.10.1.post550 | 3.10.1.post550 | 3.10.1.post550 | -              |
+| 5.6     | 3.11.6.post560 | 3.11.6.post560 | 3.11.6.post560 | 3.11.6.post560 | -              |
+| 5.7     | 4.2.1.post570  | 4.2.1.post570  | 4.2.1.post570  | 4.2.1.post570  | -              |
+| 5.8     | 4.3.0.post580  | 4.3.0.post580  | 4.3.0.post580  | 4.3.0.post580  | -              |
+| 6.0     | 5.1.10.post600 | 5.1.10.post600 | 5.1.10.post600 | 5.1.10.post600 | 5.2.10         |
+| Cloud   | 4.2.0 +        | 4.2.0 +        | 4.2.0 +        | 4.2.0 +        | 5.2.10 +       |
 
 1. For current versions, see the releases tab. 
 2. Starting with 5.2, we have added a TMS postscript, which means that the utility is compatible with a specific enterprise version. 
@@ -132,7 +136,8 @@ Supported test frameworks:
  1. [Pytest](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-pytest)
  2. [Behave](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-behave)
  3. [RobotFramework](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-robotframework)
- 4. [Nose](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-nose) 
+ 4. [Nose](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-nose)
+ 5. [Appium](https://github.com/testit-tms/adapters-python/tree/main/testit-adapter-appium) (companion) 
 
 ## Internal documentation
 
