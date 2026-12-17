@@ -158,12 +158,22 @@ class TestRunAdapter:
 
     def __init__(self, adapter_manager):
         self.adapter_manager = adapter_manager
+        # Mode 0: fetch InProgress IDs once (re-fetch after results are sent is empty
+        # and throws). Apply the cached list on every suite — TMSLibrary is often
+        # imported per .robot file, so the first start_suite is not the root tree.
+        self._autotests_for_launch = None
+        self._autotests_fetched = False
 
     def start_suite(self, suite, result):
-        tests = self.adapter_manager.get_autotests_for_launch()
-        if tests is not None:
-            selector = ExcludeTests(*tests)
-            suite.visit(selector)
+        if not self._autotests_fetched:
+            self._autotests_fetched = True
+            try:
+                self._autotests_for_launch = self.adapter_manager.get_autotests_for_launch()
+            except Exception as exc:
+                logger.error(str(exc))
+                raise SystemExit from exc
+        if self._autotests_for_launch is not None:
+            suite.visit(ExcludeTests(*self._autotests_for_launch))
 
 
 class ExcludeTests(SuiteVisitor):

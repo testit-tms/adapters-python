@@ -32,9 +32,14 @@ class AdapterFormatter(Formatter):
             self.start_adapter_launch()
 
     def feature(self, feature):
-        feature.scenarios = filter_out_scenarios(
+        # Mode 0 filter: behave 1.3+ executes feature.run_items, not feature.scenarios.
+        filtered = filter_out_scenarios(
             self.__tests_for_launch,
             feature.scenarios)
+        feature.scenarios = filtered
+        if hasattr(feature, "run_items"):
+            allowed = set(filtered)
+            feature.run_items = [item for item in feature.run_items if item in allowed]
 
     def scenario(self, scenario):
         self.__listener.get_scenario(scenario)

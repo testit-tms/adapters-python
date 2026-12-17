@@ -35,10 +35,63 @@ except ImportError:
 from testit_adapter_robotframework.TMSLibrary import TMSLibrary
 from testit_adapter_robotframework.listeners import (
     AutotestAdapter,
+    TestRunAdapter,
     set_test_run_id_for_launch,
     testit_adapter_robotframework as module_listener,  # noqa: N812
 )
 from testit_adapter_robotframework.models import Autotest
+
+
+class TestTestRunAdapter:
+    def test_start_suite_fetches_once_but_applies_filter_to_each_suite(self, mocker: MockerFixture):
+        adapter_manager = mocker.Mock()
+        adapter_manager.get_autotests_for_launch.return_value = ["ext-1"]
+        suite_a = mocker.Mock()
+        suite_b = mocker.Mock()
+        exclude = mocker.patch("testit_adapter_robotframework.listeners.ExcludeTests")
+
+        adapter = TestRunAdapter(adapter_manager)
+        adapter.start_suite(suite_a, mocker.Mock())
+        adapter.start_suite(suite_b, mocker.Mock())
+
+        adapter_manager.get_autotests_for_launch.assert_called_once()
+        assert exclude.call_count == 2
+        exclude.assert_called_with("ext-1")
+        suite_a.visit.assert_called_once_with(exclude.return_value)
+        suite_b.visit.assert_called_once_with(exclude.return_value)
+
+    def test_start_suite_skips_filter_when_mode_is_not_zero(self, mocker: MockerFixture):
+        adapter_manager = mocker.Mock()
+        adapter_manager.get_autotests_for_launch.return_value = None
+        suite_a = mocker.Mock()
+        suite_b = mocker.Mock()
+        exclude = mocker.patch("testit_adapter_robotframework.listeners.ExcludeTests")
+
+        adapter = TestRunAdapter(adapter_manager)
+        adapter.start_suite(suite_a, mocker.Mock())
+        adapter.start_suite(suite_b, mocker.Mock())
+
+        adapter_manager.get_autotests_for_launch.assert_called_once()
+        exclude.assert_not_called()
+        suite_a.visit.assert_not_called()
+        suite_b.visit.assert_not_called()
+
+    def test_start_suite_exits_when_in_progress_list_is_empty(self, mocker: MockerFixture):
+        adapter_manager = mocker.Mock()
+        adapter_manager.get_autotests_for_launch.side_effect = Exception(
+            'The autotests with the status "InProgress" were not found!'
+        )
+        suite = mocker.Mock()
+        mocker.patch("testit_adapter_robotframework.listeners.logger")
+
+        adapter = TestRunAdapter(adapter_manager)
+        try:
+            adapter.start_suite(suite, mocker.Mock())
+            assert False, "expected SystemExit"
+        except SystemExit:
+            pass
+
+        suite.visit.assert_not_called()
 
 
 class TestAutotestAdapter:
