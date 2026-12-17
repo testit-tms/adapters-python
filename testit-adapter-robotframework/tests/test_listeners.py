@@ -43,7 +43,7 @@ from testit_adapter_robotframework.models import Autotest
 
 
 class TestTestRunAdapter:
-    def test_start_suite_fetches_filter_only_once(self, mocker: MockerFixture):
+    def test_start_suite_fetches_once_but_applies_filter_to_each_suite(self, mocker: MockerFixture):
         adapter_manager = mocker.Mock()
         adapter_manager.get_autotests_for_launch.return_value = ["ext-1"]
         suite_a = mocker.Mock()
@@ -55,9 +55,10 @@ class TestTestRunAdapter:
         adapter.start_suite(suite_b, mocker.Mock())
 
         adapter_manager.get_autotests_for_launch.assert_called_once()
-        exclude.assert_called_once_with("ext-1")
+        assert exclude.call_count == 2
+        exclude.assert_called_with("ext-1")
         suite_a.visit.assert_called_once_with(exclude.return_value)
-        suite_b.visit.assert_not_called()
+        suite_b.visit.assert_called_once_with(exclude.return_value)
 
     def test_start_suite_skips_filter_when_mode_is_not_zero(self, mocker: MockerFixture):
         adapter_manager = mocker.Mock()
