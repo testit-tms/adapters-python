@@ -63,4 +63,55 @@ class TestAdapterFormatter:
         formatter.uri("some_uri")
 
         # Assert
-        formatter.start_adapter_launch.assert_not_called() 
+        formatter.start_adapter_launch.assert_not_called()
+
+    def test_feature_filters_scenarios_and_run_items(self, mocker: MockerFixture):
+        mock_config = mocker.Mock()
+        mock_config.userdata = {}
+        mocker.patch.object(TmsPluginManager, "get_adapter_manager")
+        mocker.patch.object(TmsPluginManager, "get_step_manager")
+        mocker.patch.object(TmsPluginManager, "get_plugin_manager", return_value=mocker.Mock())
+        mocker.patch("testit_adapter_behave.formatter.AdapterListener")
+
+        keep = mocker.Mock(name="keep")
+        drop = mocker.Mock(name="drop")
+        mocker.patch(
+            "testit_adapter_behave.formatter.filter_out_scenarios",
+            return_value=[keep],
+        )
+
+        formatter = AdapterFormatter(stream_opener=mocker.Mock(), config=mock_config)
+        formatter._AdapterFormatter__tests_for_launch = ["ext-1"]
+        feature = mocker.Mock()
+        feature.scenarios = [keep, drop]
+        feature.run_items = [keep, drop]
+
+        formatter.feature(feature)
+
+        assert feature.scenarios == [keep]
+        assert feature.run_items == [keep]
+
+    def test_feature_leaves_scenarios_when_mode_is_not_zero(self, mocker: MockerFixture):
+        mock_config = mocker.Mock()
+        mock_config.userdata = {}
+        mocker.patch.object(TmsPluginManager, "get_adapter_manager")
+        mocker.patch.object(TmsPluginManager, "get_step_manager")
+        mocker.patch.object(TmsPluginManager, "get_plugin_manager", return_value=mocker.Mock())
+        mocker.patch("testit_adapter_behave.formatter.AdapterListener")
+
+        scenarios = [mocker.Mock(), mocker.Mock()]
+        mocker.patch(
+            "testit_adapter_behave.formatter.filter_out_scenarios",
+            side_effect=lambda tests, items: items,
+        )
+
+        formatter = AdapterFormatter(stream_opener=mocker.Mock(), config=mock_config)
+        formatter._AdapterFormatter__tests_for_launch = None
+        feature = mocker.Mock()
+        feature.scenarios = list(scenarios)
+        feature.run_items = list(scenarios)
+
+        formatter.feature(feature)
+
+        assert feature.scenarios == scenarios
+        assert feature.run_items == scenarios
