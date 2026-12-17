@@ -158,12 +158,21 @@ class TestRunAdapter:
 
     def __init__(self, adapter_manager):
         self.adapter_manager = adapter_manager
+        # Mode 0 must fetch InProgress IDs once: after the first result is sent,
+        # TMS no longer returns those tests and a re-fetch would throw / skip filtering.
+        self._filter_applied = False
 
     def start_suite(self, suite, result):
-        tests = self.adapter_manager.get_autotests_for_launch()
+        if self._filter_applied:
+            return
+        self._filter_applied = True
+        try:
+            tests = self.adapter_manager.get_autotests_for_launch()
+        except Exception as exc:
+            logger.error(str(exc))
+            raise SystemExit from exc
         if tests is not None:
-            selector = ExcludeTests(*tests)
-            suite.visit(selector)
+            suite.visit(ExcludeTests(*tests))
 
 
 class ExcludeTests(SuiteVisitor):
