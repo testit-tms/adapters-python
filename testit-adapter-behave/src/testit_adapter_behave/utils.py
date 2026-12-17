@@ -67,24 +67,25 @@ def parse_userdata(userdata):
 
 
 def filter_out_scenarios(tests_for_launch, scenarios):
-    if tests_for_launch:
-        included_scenarios = []
-        for i in range(len(scenarios)):
-            if scenarios[i].keyword == 'Scenario Outline' and hasattr(scenarios[i], 'scenarios'):
-                scenarios_outline = filter_out_scenarios(tests_for_launch, scenarios[i].scenarios)
+    # None = mode != 0 (no filter). Empty list = mode 0 with nothing to run.
+    if tests_for_launch is None:
+        return scenarios
 
-                if len(scenarios_outline) != 0:
-                    for unmatched_scenario in set(scenarios[i].scenarios).symmetric_difference(set(scenarios_outline)):
-                        scenarios[i].scenarios.remove(unmatched_scenario)
+    included_scenarios = []
+    for i in range(len(scenarios)):
+        if scenarios[i].keyword == 'Scenario Outline' and hasattr(scenarios[i], 'scenarios'):
+            scenarios_outline = filter_out_scenarios(tests_for_launch, scenarios[i].scenarios)
 
-                    included_scenarios.append(scenarios[i])
-            else:
-                if validate_scenario(scenarios[i], tests_for_launch):
-                    included_scenarios.append(scenarios[i])
+            if len(scenarios_outline) != 0:
+                for unmatched_scenario in set(scenarios[i].scenarios).symmetric_difference(set(scenarios_outline)):
+                    scenarios[i].scenarios.remove(unmatched_scenario)
 
-        scenarios = included_scenarios
+                included_scenarios.append(scenarios[i])
+        else:
+            if validate_scenario(scenarios[i], tests_for_launch):
+                included_scenarios.append(scenarios[i])
 
-    return scenarios
+    return included_scenarios
 
 
 def validate_scenario(scenario, tests_for_launch) -> bool:
