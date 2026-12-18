@@ -30,12 +30,10 @@ from adapters_api.exceptions import ApiAttributeError
 
 
 def lazy_import():
-    from adapters_api.model.iteration_api_result import IterationApiResult
     from adapters_api.model.link_short_api_result import LinkShortApiResult
     from adapters_api.model.work_item_priority_model import WorkItemPriorityModel
     from adapters_api.model.work_item_source_type_model import WorkItemSourceTypeModel
     from adapters_api.model.work_item_states import WorkItemStates
-    globals()['IterationApiResult'] = IterationApiResult
     globals()['LinkShortApiResult'] = LinkShortApiResult
     globals()['WorkItemPriorityModel'] = WorkItemPriorityModel
     globals()['WorkItemSourceTypeModel'] = WorkItemSourceTypeModel
@@ -101,7 +99,6 @@ class WorkItemShortApiResult(ModelNormal):
             'priority': (WorkItemPriorityModel,),  # noqa: E501
             'source_type': (WorkItemSourceTypeModel,),  # noqa: E501
             'is_deleted': (bool,),  # noqa: E501
-            'iterations': ([IterationApiResult],),  # noqa: E501
             'links': ([LinkShortApiResult],),  # noqa: E501
             'attributes': ({str: (bool, date, datetime, dict, float, int, list, str, none_type)}, none_type,),  # noqa: E501
             'tag_names': ([str], none_type,),  # noqa: E501
@@ -126,7 +123,6 @@ class WorkItemShortApiResult(ModelNormal):
         'priority': 'priority',  # noqa: E501
         'source_type': 'sourceType',  # noqa: E501
         'is_deleted': 'isDeleted',  # noqa: E501
-        'iterations': 'iterations',  # noqa: E501
         'links': 'links',  # noqa: E501
         'attributes': 'attributes',  # noqa: E501
         'tag_names': 'tagNames',  # noqa: E501
@@ -139,7 +135,7 @@ class WorkItemShortApiResult(ModelNormal):
 
     @classmethod
     @convert_js_args_to_python_args
-    def _from_openapi_data(cls, id, name, entity_type_name, project_id, section_id, section_name, is_automated, global_id, duration, state, priority, source_type, is_deleted, iterations, links, *args, **kwargs):  # noqa: E501
+    def _from_openapi_data(cls, id, name, entity_type_name, project_id, section_id, section_name, is_automated, global_id, duration, state, priority, source_type, is_deleted, links, *args, **kwargs):  # noqa: E501
         """WorkItemShortApiResult - a model defined in OpenAPI
 
         Args:
@@ -156,7 +152,6 @@ class WorkItemShortApiResult(ModelNormal):
             priority (WorkItemPriorityModel):
             source_type (WorkItemSourceTypeModel):
             is_deleted (bool): Flag determining whether Work Item is deleted
-            iterations ([IterationApiResult]): Set of iterations related to Work Item
             links ([LinkShortApiResult]): Set of links related to Work Item
 
         Keyword Args:
@@ -236,7 +231,6 @@ class WorkItemShortApiResult(ModelNormal):
         self.priority = priority
         self.source_type = source_type
         self.is_deleted = is_deleted
-        self.iterations = iterations
         self.links = links
         for var_name, var_value in kwargs.items():
             if var_name not in self.attribute_map and \
@@ -258,7 +252,7 @@ class WorkItemShortApiResult(ModelNormal):
     ])
 
     @convert_js_args_to_python_args
-    def __init__(self, id, name, entity_type_name, project_id, section_id, section_name, is_automated, global_id, duration, state, priority, source_type, is_deleted, iterations, links, *args, **kwargs):  # noqa: E501
+    def __init__(self, id, name, entity_type_name, project_id, section_id, section_name, is_automated, global_id, duration, state, priority, source_type, is_deleted, links, *args, **kwargs):  # noqa: E501
         """WorkItemShortApiResult - a model defined in OpenAPI
 
         Args:
@@ -275,7 +269,6 @@ class WorkItemShortApiResult(ModelNormal):
             priority (WorkItemPriorityModel):
             source_type (WorkItemSourceTypeModel):
             is_deleted (bool): Flag determining whether Work Item is deleted
-            iterations ([IterationApiResult]): Set of iterations related to Work Item
             links ([LinkShortApiResult]): Set of links related to Work Item
 
         Keyword Args:
@@ -353,7 +346,6 @@ class WorkItemShortApiResult(ModelNormal):
         self.priority = priority
         self.source_type = source_type
         self.is_deleted = is_deleted
-        self.iterations = iterations
         self.links = links
         for var_name, var_value in kwargs.items():
             if var_name not in self.attribute_map and \

@@ -44,7 +44,7 @@ class ProjectAttributesApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/projects/{projectId}/attributes',
                 'operation_id': 'adapters_projects_project_id_attributes_put',
@@ -102,7 +102,7 @@ class ProjectAttributesApi(object):
                 'response_type': ([CustomAttributeModel],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/projects/{projectId}/attributes/search',
                 'operation_id': 'adapters_projects_project_id_attributes_search_post',

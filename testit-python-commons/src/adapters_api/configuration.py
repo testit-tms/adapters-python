@@ -402,13 +402,13 @@ conf = adapters_api.Configuration(
                     'PrivateToken',
                 ),
             }
-        if 'Identity.Application' in self.api_key:
-            auth['Identity.Application'] = {
+        if 'Cookies' in self.api_key:
+            auth['Cookies'] = {
                 'type': 'api_key',
                 'in': 'cookie',
-                'key': 'backoffice',
+                'key': 'session',
                 'value': self.get_api_key_with_prefix(
-                    'Identity.Application',
+                    'Cookies',
                 ),
             }
         return auth

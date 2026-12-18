@@ -46,7 +46,7 @@ class CustomAttributesApi(object):
                 'response_type': (CustomAttributeApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/customAttributes/global/{id}',
                 'operation_id': 'adapters_custom_attributes_global_id_put',
@@ -104,7 +104,7 @@ class CustomAttributesApi(object):
                 'response_type': (CustomAttributeApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/customAttributes/global',
                 'operation_id': 'adapters_custom_attributes_global_post',
@@ -155,7 +155,7 @@ class CustomAttributesApi(object):
                 'response_type': (CustomAttributeApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/customAttributes/{id}',
                 'operation_id': 'adapters_custom_attributes_id_get',
@@ -207,7 +207,7 @@ class CustomAttributesApi(object):
                 'response_type': ([CustomAttributeSearchApiResult],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/customAttributes/search',
                 'operation_id': 'adapters_custom_attributes_search_post',

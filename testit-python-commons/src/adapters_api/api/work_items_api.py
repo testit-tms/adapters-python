@@ -23,7 +23,9 @@ from adapters_api.model_utils import (  # noqa: F401
 )
 from adapters_api.model.adapters_projects_project_id_work_items_search_post_request import AdaptersProjectsProjectIdWorkItemsSearchPostRequest
 from adapters_api.model.adapters_work_items_post_request import AdaptersWorkItemsPostRequest
+from adapters_api.model.adapters_work_items_put_request import AdaptersWorkItemsPutRequest
 from adapters_api.model.problem_details import ProblemDetails
+from adapters_api.model.test_result_history_report_api_result import TestResultHistoryReportApiResult
 from adapters_api.model.validation_problem_details import ValidationProblemDetails
 from adapters_api.model.work_item_api_result import WorkItemApiResult
 from adapters_api.model.work_item_short_api_result import WorkItemShortApiResult
@@ -45,7 +47,7 @@ class WorkItemsApi(object):
                 'response_type': (WorkItemApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/workItems/{id}',
                 'operation_id': 'adapters_work_items_id_get',
@@ -102,12 +104,132 @@ class WorkItemsApi(object):
             },
             api_client=api_client
         )
+        self.adapters_work_items_id_test_results_history_get_endpoint = _Endpoint(
+            settings={
+                'response_type': ([TestResultHistoryReportApiResult],),
+                'auth': [
+                    'PrivateToken',
+                    'Cookies'
+                ],
+                'endpoint_path': '/adapters/workItems/{id}/testResults/history',
+                'operation_id': 'adapters_work_items_id_test_results_history_get',
+                'http_method': 'GET',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'id',
+                    '_from',
+                    'to',
+                    'configuration_ids',
+                    'test_plan_id',
+                    'user_ids',
+                    'status_codes',
+                    'automated',
+                    'test_run_id',
+                    'skip',
+                    'take',
+                    'order_by',
+                    'search_field',
+                    'search_value',
+                ],
+                'required': [
+                    'id',
+                ],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                ]
+            },
+            root_map={
+                'validations': {
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'id':
+                        (str,),
+                    '_from':
+                        (datetime,),
+                    'to':
+                        (datetime,),
+                    'configuration_ids':
+                        ([str],),
+                    'test_plan_id':
+                        (str,),
+                    'user_ids':
+                        ([str],),
+                    'status_codes':
+                        ([str],),
+                    'automated':
+                        (bool,),
+                    'test_run_id':
+                        (str,),
+                    'skip':
+                        (int,),
+                    'take':
+                        (int,),
+                    'order_by':
+                        (str,),
+                    'search_field':
+                        (str,),
+                    'search_value':
+                        (str,),
+                },
+                'attribute_map': {
+                    'id': 'id',
+                    '_from': 'from',
+                    'to': 'to',
+                    'configuration_ids': 'configurationIds',
+                    'test_plan_id': 'testPlanId',
+                    'user_ids': 'userIds',
+                    'status_codes': 'statusCodes',
+                    'automated': 'automated',
+                    'test_run_id': 'testRunId',
+                    'skip': 'Skip',
+                    'take': 'Take',
+                    'order_by': 'OrderBy',
+                    'search_field': 'SearchField',
+                    'search_value': 'SearchValue',
+                },
+                'location_map': {
+                    'id': 'path',
+                    '_from': 'query',
+                    'to': 'query',
+                    'configuration_ids': 'query',
+                    'test_plan_id': 'query',
+                    'user_ids': 'query',
+                    'status_codes': 'query',
+                    'automated': 'query',
+                    'test_run_id': 'query',
+                    'skip': 'query',
+                    'take': 'query',
+                    'order_by': 'query',
+                    'search_field': 'query',
+                    'search_value': 'query',
+                },
+                'collection_format_map': {
+                    'configuration_ids': 'multi',
+                    'user_ids': 'multi',
+                    'status_codes': 'multi',
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [],
+            },
+            api_client=api_client
+        )
         self.adapters_work_items_post_endpoint = _Endpoint(
             settings={
                 'response_type': (WorkItemApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/workItems',
                 'operation_id': 'adapters_work_items_post',
@@ -153,12 +275,63 @@ class WorkItemsApi(object):
             },
             api_client=api_client
         )
+        self.adapters_work_items_put_endpoint = _Endpoint(
+            settings={
+                'response_type': None,
+                'auth': [
+                    'PrivateToken',
+                    'Cookies'
+                ],
+                'endpoint_path': '/adapters/workItems',
+                'operation_id': 'adapters_work_items_put',
+                'http_method': 'PUT',
+                'servers': None,
+            },
+            params_map={
+                'all': [
+                    'adapters_work_items_put_request',
+                ],
+                'required': [],
+                'nullable': [
+                ],
+                'enum': [
+                ],
+                'validation': [
+                ]
+            },
+            root_map={
+                'validations': {
+                },
+                'allowed_values': {
+                },
+                'openapi_types': {
+                    'adapters_work_items_put_request':
+                        (AdaptersWorkItemsPutRequest,),
+                },
+                'attribute_map': {
+                },
+                'location_map': {
+                    'adapters_work_items_put_request': 'body',
+                },
+                'collection_format_map': {
+                }
+            },
+            headers_map={
+                'accept': [
+                    'application/json'
+                ],
+                'content_type': [
+                    'application/json'
+                ]
+            },
+            api_client=api_client
+        )
         self.adapters_work_items_search_post_endpoint = _Endpoint(
             settings={
                 'response_type': ([WorkItemShortApiResult],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/workItems/search',
                 'operation_id': 'adapters_work_items_search_post',
@@ -314,6 +487,101 @@ class WorkItemsApi(object):
             id
         return self.adapters_work_items_id_get_endpoint.call_with_http_info(**kwargs)
 
+    def adapters_work_items_id_test_results_history_get(
+        self,
+        id,
+        **kwargs
+    ):
+        """Get test results history of work item  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.adapters_work_items_id_test_results_history_get(id, async_req=True)
+        >>> result = thread.get()
+
+        Args:
+            id (str):
+
+        Keyword Args:
+            _from (datetime): Take results from this date. [optional]
+            to (datetime): Take results until this date. [optional]
+            configuration_ids ([str]): Identifiers of test result configurations. [optional]
+            test_plan_id (str): Identifier of test plan which contains test results. [optional]
+            user_ids ([str]): Identifiers of users who set test results. [optional]
+            status_codes ([str]): List of status codes of test results. [optional]
+            automated (bool): If result must consist of only manual/automated test results. [optional]
+            test_run_id (str): Identifier of test run which contains test results. [optional]
+            skip (int): Amount of items to be skipped (offset). [optional]
+            take (int): Amount of items to be taken (limit). [optional]
+            order_by (str): SQL-like  ORDER BY statement (column1 ASC|DESC , column2 ASC|DESC). [optional]
+            search_field (str): Property name for searching. [optional]
+            search_value (str): Value for searching. [optional]
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            [TestResultHistoryReportApiResult]
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        kwargs['id'] = \
+            id
+        return self.adapters_work_items_id_test_results_history_get_endpoint.call_with_http_info(**kwargs)
+
     def adapters_work_items_post(
         self,
         **kwargs
@@ -391,6 +659,84 @@ class WorkItemsApi(object):
         kwargs['_host_index'] = kwargs.get('_host_index')
         kwargs['_request_auths'] = kwargs.get('_request_auths', None)
         return self.adapters_work_items_post_endpoint.call_with_http_info(**kwargs)
+
+    def adapters_work_items_put(
+        self,
+        **kwargs
+    ):
+        """Updates work item  # noqa: E501
+
+        This method makes a synchronous HTTP request by default. To make an
+        asynchronous HTTP request, please pass async_req=True
+
+        >>> thread = api.adapters_work_items_put(async_req=True)
+        >>> result = thread.get()
+
+
+        Keyword Args:
+            adapters_work_items_put_request (AdaptersWorkItemsPutRequest): [optional]
+            _return_http_data_only (bool): response data without head status
+                code and headers. Default is True.
+            _preload_content (bool): if False, the urllib3.HTTPResponse object
+                will be returned without reading/decoding response data.
+                Default is True.
+            _request_timeout (int/float/tuple): timeout setting for this request. If
+                one number provided, it will be total request timeout. It can also
+                be a pair (tuple) of (connection, read) timeouts.
+                Default is None.
+            _check_input_type (bool): specifies if type checking
+                should be done one the data sent to the server.
+                Default is True.
+            _check_return_type (bool): specifies if type checking
+                should be done one the data received from the server.
+                Default is True.
+            _spec_property_naming (bool): True if the variable names in the input data
+                are serialized names, as specified in the OpenAPI document.
+                False if the variable names in the input data
+                are pythonic names, e.g. snake case (default)
+            _content_type (str/None): force body content-type.
+                Default is None and content-type will be predicted by allowed
+                content-types and body.
+            _host_index (int/None): specifies the index of the server
+                that we want to use.
+                Default is read from the configuration.
+            _request_auths (list): set to override the auth_settings for an a single
+                request; this effectively ignores the authentication
+                in the spec for a single request.
+                Default is None
+            async_req (bool): execute request asynchronously
+
+        Returns:
+            None
+                If the method is called asynchronously, returns the request
+                thread.
+        """
+        kwargs['async_req'] = kwargs.get(
+            'async_req', False
+        )
+        kwargs['_return_http_data_only'] = kwargs.get(
+            '_return_http_data_only', True
+        )
+        kwargs['_preload_content'] = kwargs.get(
+            '_preload_content', True
+        )
+        kwargs['_request_timeout'] = kwargs.get(
+            '_request_timeout', None
+        )
+        kwargs['_check_input_type'] = kwargs.get(
+            '_check_input_type', True
+        )
+        kwargs['_check_return_type'] = kwargs.get(
+            '_check_return_type', True
+        )
+        kwargs['_spec_property_naming'] = kwargs.get(
+            '_spec_property_naming', False
+        )
+        kwargs['_content_type'] = kwargs.get(
+            '_content_type')
+        kwargs['_host_index'] = kwargs.get('_host_index')
+        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
+        return self.adapters_work_items_put_endpoint.call_with_http_info(**kwargs)
 
     def adapters_work_items_search_post(
         self,

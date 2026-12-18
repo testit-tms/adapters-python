@@ -31,7 +31,9 @@ from adapters_api.exceptions import ApiAttributeError
 
 def lazy_import():
     from adapters_api.model.auto_test_filter_api_model import AutoTestFilterApiModel
+    from adapters_api.model.layer_source import LayerSource
     globals()['AutoTestFilterApiModel'] = AutoTestFilterApiModel
+    globals()['LayerSource'] = LayerSource
 
 
 class AutoTestSearchApiModelFilter(ModelComposed):
@@ -76,6 +78,10 @@ class AutoTestSearchApiModelFilter(ModelComposed):
         },
         ('exclude_tags',): {
         },
+        ('layers',): {
+        },
+        ('layer_sources',): {
+        },
     }
 
     @cached_property
@@ -112,6 +118,8 @@ class AutoTestSearchApiModelFilter(ModelComposed):
             'external_key': (str, none_type,),  # noqa: E501
             'tags': ([str], none_type,),  # noqa: E501
             'exclude_tags': ([str], none_type,),  # noqa: E501
+            'layers': ([str], none_type,),  # noqa: E501
+            'layer_sources': ([LayerSource], none_type,),  # noqa: E501
         }
 
     @cached_property
@@ -131,6 +139,8 @@ class AutoTestSearchApiModelFilter(ModelComposed):
         'external_key': 'externalKey',  # noqa: E501
         'tags': 'tags',  # noqa: E501
         'exclude_tags': 'excludeTags',  # noqa: E501
+        'layers': 'layers',  # noqa: E501
+        'layer_sources': 'layerSources',  # noqa: E501
     }
 
     read_only_vars = {
@@ -183,6 +193,8 @@ class AutoTestSearchApiModelFilter(ModelComposed):
             external_key (str, none_type): Specifies an autotest external key to search for. [optional]  # noqa: E501
             tags ([str], none_type): Specifies an autotest tags to search for. [optional]  # noqa: E501
             exclude_tags ([str], none_type): Specifies an autotest tags to exclude. [optional]  # noqa: E501
+            layers ([str], none_type): Specifies auto test layers to search for. [optional]  # noqa: E501
+            layer_sources ([LayerSource], none_type): Specifies list of auto test layer sources to search for. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)
@@ -297,6 +309,8 @@ class AutoTestSearchApiModelFilter(ModelComposed):
             external_key (str, none_type): Specifies an autotest external key to search for. [optional]  # noqa: E501
             tags ([str], none_type): Specifies an autotest tags to search for. [optional]  # noqa: E501
             exclude_tags ([str], none_type): Specifies an autotest tags to exclude. [optional]  # noqa: E501
+            layers ([str], none_type): Specifies auto test layers to search for. [optional]  # noqa: E501
+            layer_sources ([LayerSource], none_type): Specifies list of auto test layer sources to search for. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)

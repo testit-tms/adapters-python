@@ -108,7 +108,7 @@ class LayerApiModel(ModelNormal):
         """LayerApiModel - a model defined in OpenAPI
 
         Args:
-            name (str): Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+            name (str): Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
             source (LayerSource):
 
         Keyword Args:
@@ -199,7 +199,7 @@ class LayerApiModel(ModelNormal):
         """LayerApiModel - a model defined in OpenAPI
 
         Args:
-            name (str): Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+            name (str): Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
             source (LayerSource):
 
         Keyword Args:

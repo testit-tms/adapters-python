@@ -47,10 +47,27 @@ from testit_python_commons.services.retry import (
 from testit_python_commons.utils.html_escape_utils import HtmlEscapeUtils
 
 
+def _ensure_custom_attribute_type_numeric() -> None:
+    """Allow ``numeric`` when an older adapters_api (e.g. from testit-cli) is on sys.path."""
+    for import_path, class_name in (
+        ('adapters_api.model.custom_attribute_type', 'CustomAttributeType'),
+        ('adapters_api.model.custom_attribute_types_enum', 'CustomAttributeTypesEnum'),
+    ):
+        try:
+            module = __import__(import_path, fromlist=[class_name])
+            cls = getattr(module, class_name)
+            values = cls.allowed_values[('value',)]
+        except (ImportError, AttributeError, KeyError):
+            continue
+        if 'numeric' not in values.values():
+            values['NUMERIC'] = 'numeric'
+
+
 class ApiClientWorker:
     __tests_limit = 100
 
     def __init__(self, config: ClientConfiguration):
+        _ensure_custom_attribute_type_numeric()
         api_client_config = self.__get_api_client_configuration(
             url=config.get_url(),
             verify_ssl=config.get_cert_validation(),
@@ -73,6 +90,7 @@ class ApiClientWorker:
         api_client_configuration = Configuration(host=url)
         api_client_configuration.verify_ssl = verify_ssl
         api_client_configuration.proxy = proxy
+        api_client_configuration.discard_unknown_keys = True
 
         return api_client_configuration
 

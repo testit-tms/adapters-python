@@ -75,11 +75,11 @@ class TestResultUpdateRequest(ModelNormal):
 
     validations = {
         ('duration_in_ms',): {
-            'inclusive_maximum': 86400000,
+            'inclusive_maximum': 43200000000,
             'inclusive_minimum': 0,
         },
         ('duration',): {
-            'inclusive_maximum': 86400000,
+            'inclusive_maximum': 43200000000,
             'inclusive_minimum': 0,
         },
     }

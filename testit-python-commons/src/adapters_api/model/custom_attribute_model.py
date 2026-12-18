@@ -134,7 +134,7 @@ class CustomAttributeModel(ModelNormal):
             id (str): Unique ID of the attribute.
             type (CustomAttributeTypesEnum):
             options ([CustomAttributeOptionModel]): Collection of the attribute options.
-            targets ([str]): Collection of the attribute targets.   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
+            targets ([str]): Collection of the attribute targets.      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
             is_read_only (bool): Indicates if the attribute is read-only.
             is_deleted (bool): Indicates if the attribute is deleted.
             is_system (bool): Indicates if the attribute is system.
@@ -244,7 +244,7 @@ class CustomAttributeModel(ModelNormal):
             id (str): Unique ID of the attribute.
             type (CustomAttributeTypesEnum):
             options ([CustomAttributeOptionModel]): Collection of the attribute options.
-            targets ([str]): Collection of the attribute targets.   Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
+            targets ([str]): Collection of the attribute targets.      Defines where the attribute can be used (e.g., TestCases, AutoTestCases, TestPlans).
             is_read_only (bool): Indicates if the attribute is read-only.
             is_deleted (bool): Indicates if the attribute is deleted.
             is_system (bool): Indicates if the attribute is system.
