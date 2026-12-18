@@ -21,9 +21,12 @@ from adapters_api.api.custom_attributes_api import CustomAttributesApi
 from adapters_api.api.parameters_api import ParametersApi
 from adapters_api.api.project_attributes_api import ProjectAttributesApi
 from adapters_api.api.project_sections_api import ProjectSectionsApi
+from adapters_api.api.project_test_plan_attributes_api import ProjectTestPlanAttributesApi
 from adapters_api.api.project_work_items_api import ProjectWorkItemsApi
 from adapters_api.api.projects_api import ProjectsApi
 from adapters_api.api.sections_api import SectionsApi
+from adapters_api.api.test_plans_api import TestPlansApi
+from adapters_api.api.test_points_api import TestPointsApi
 from adapters_api.api.test_results_api import TestResultsApi
 from adapters_api.api.test_runs_api import TestRunsApi
 from adapters_api.api.work_items_api import WorkItemsApi

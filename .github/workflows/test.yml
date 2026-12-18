@@ -167,7 +167,30 @@ jobs:
            pip3 install -e ./${{ matrix.companion_adapter }}
          fi
          pip3 install testit-cli
-         python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
+         # Old testit-cli (<2.13) installed top-level adapters_api; new CLI uses testit_cli.adapters_api only.
+         # Keep purge until PyPI CLI is >=2.13 everywhere.
+         python3 - <<'PY'
+         import pathlib, shutil, site
+         paths = list(site.getsitepackages())
+         usp = site.getusersitepackages()
+         if usp:
+             paths.append(usp)
+         for sp in paths:
+             target = pathlib.Path(sp) / "adapters_api"
+             if target.is_dir():
+                 shutil.rmtree(target)
+                 print("removed", target)
+         PY
+         pip3 install -e ./testit-python-commons --force-reinstall --no-deps
+         python3 - <<'PY'
+         import adapters_api
+         from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult
+         from adapters_api.model.custom_attribute_type import CustomAttributeType
+         print("adapters_api:", adapters_api.__file__)
+         assert "testit-python-commons" in adapters_api.__file__.replace("\\", "/")
+         assert "code" in CustomAttributeApiResult.openapi_types
+         assert "numeric" in CustomAttributeType.allowed_values[("value",)].values()
+         PY
 
      - name: Ensure CI project and rewrite WI ids
        env:
@@ -269,7 +292,28 @@ jobs:
          if [ -n "${{ matrix.companion_adapter }}" ]; then
            pip3 install -e ./${{ matrix.companion_adapter }}
          fi
-         python3 -c "from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult; assert 'code' in CustomAttributeApiResult.openapi_types"
+         python3 - <<'PY'
+         import pathlib, shutil, site
+         paths = list(site.getsitepackages())
+         usp = site.getusersitepackages()
+         if usp:
+             paths.append(usp)
+         for sp in paths:
+             target = pathlib.Path(sp) / "adapters_api"
+             if target.is_dir():
+                 shutil.rmtree(target)
+                 print("removed", target)
+         PY
+         pip3 install -e ./testit-python-commons --force-reinstall --no-deps
+         python3 - <<'PY'
+         import adapters_api
+         from adapters_api.model.custom_attribute_api_result import CustomAttributeApiResult
+         from adapters_api.model.custom_attribute_type import CustomAttributeType
+         print("adapters_api:", adapters_api.__file__)
+         assert "testit-python-commons" in adapters_api.__file__.replace("\\", "/")
+         assert "code" in CustomAttributeApiResult.openapi_types
+         assert "numeric" in CustomAttributeType.allowed_values[("value",)].values()
+         PY
 
 
      - name: Test import realtime false (update)

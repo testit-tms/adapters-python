@@ -100,8 +100,11 @@ class Operation(ModelNormal):
 
     @classmethod
     @convert_js_args_to_python_args
-    def _from_openapi_data(cls, *args, **kwargs):  # noqa: E501
+    def _from_openapi_data(cls, value, *args, **kwargs):  # noqa: E501
         """Operation - a model defined in OpenAPI
+
+        Args:
+            value (bool, date, datetime, dict, float, int, list, str, none_type):
 
         Keyword Args:
             _check_type (bool): if True, values for parameters in openapi_types
@@ -134,7 +137,6 @@ class Operation(ModelNormal):
                                 Animal class but this time we won't travel
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
-            value (bool, date, datetime, dict, float, int, list, str, none_type): [optional]  # noqa: E501
             path (str, none_type): [optional]  # noqa: E501
             op (str, none_type): [optional]  # noqa: E501
             _from (str, none_type): [optional]  # noqa: E501
@@ -169,6 +171,7 @@ class Operation(ModelNormal):
         self._configuration = _configuration
         self._visited_composed_classes = _visited_composed_classes + (self.__class__,)
 
+        self.value = value
         for var_name, var_value in kwargs.items():
             if var_name not in self.attribute_map and \
                         self._configuration is not None and \
@@ -189,8 +192,11 @@ class Operation(ModelNormal):
     ])
 
     @convert_js_args_to_python_args
-    def __init__(self, *args, **kwargs):  # noqa: E501
+    def __init__(self, value, *args, **kwargs):  # noqa: E501
         """Operation - a model defined in OpenAPI
+
+        Args:
+            value (bool, date, datetime, dict, float, int, list, str, none_type):
 
         Keyword Args:
             _check_type (bool): if True, values for parameters in openapi_types
@@ -223,7 +229,6 @@ class Operation(ModelNormal):
                                 Animal class but this time we won't travel
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
-            value (bool, date, datetime, dict, float, int, list, str, none_type): [optional]  # noqa: E501
             path (str, none_type): [optional]  # noqa: E501
             op (str, none_type): [optional]  # noqa: E501
             _from (str, none_type): [optional]  # noqa: E501
@@ -256,6 +261,7 @@ class Operation(ModelNormal):
         self._configuration = _configuration
         self._visited_composed_classes = _visited_composed_classes + (self.__class__,)
 
+        self.value = value
         for var_name, var_value in kwargs.items():
             if var_name not in self.attribute_map and \
                         self._configuration is not None and \

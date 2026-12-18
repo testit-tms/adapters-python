@@ -129,7 +129,7 @@ class TestRunApiResult(ModelNormal):
         Args:
             id (str): Test run unique identifier
             name (str): Test run name
-            project_id (str): Project unique identifier              This property is used to link test run with project.
+            project_id (str): Project unique identifier                This property is used to link test run with project.
             state_name (TestRunState):
             status (TestRunApiResultStatus):
             attachments ([AttachmentApiResult]): Collection of attachments related to the test run
@@ -168,7 +168,7 @@ class TestRunApiResult(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             description (str, none_type): Test run description. [optional]  # noqa: E501
-            launch_source (str, none_type): Test run launch source              Once launch source is specified it cannot be updated.. [optional]  # noqa: E501
+            launch_source (str, none_type): Test run launch source                Once launch source is specified it cannot be updated.. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)
@@ -234,7 +234,7 @@ class TestRunApiResult(ModelNormal):
         Args:
             id (str): Test run unique identifier
             name (str): Test run name
-            project_id (str): Project unique identifier              This property is used to link test run with project.
+            project_id (str): Project unique identifier                This property is used to link test run with project.
             state_name (TestRunState):
             status (TestRunApiResultStatus):
             attachments ([AttachmentApiResult]): Collection of attachments related to the test run
@@ -273,7 +273,7 @@ class TestRunApiResult(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             description (str, none_type): Test run description. [optional]  # noqa: E501
-            launch_source (str, none_type): Test run launch source              Once launch source is specified it cannot be updated.. [optional]  # noqa: E501
+            launch_source (str, none_type): Test run launch source                Once launch source is specified it cannot be updated.. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)

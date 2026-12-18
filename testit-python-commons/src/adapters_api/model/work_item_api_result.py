@@ -34,6 +34,7 @@ def lazy_import():
     from adapters_api.model.auto_test_model import AutoTestModel
     from adapters_api.model.iteration_model import IterationModel
     from adapters_api.model.link_model import LinkModel
+    from adapters_api.model.related_test_case_api_model import RelatedTestCaseApiModel
     from adapters_api.model.step_model import StepModel
     from adapters_api.model.tag_model import TagModel
     from adapters_api.model.work_item_entity_type_api_model import WorkItemEntityTypeApiModel
@@ -44,6 +45,7 @@ def lazy_import():
     globals()['AutoTestModel'] = AutoTestModel
     globals()['IterationModel'] = IterationModel
     globals()['LinkModel'] = LinkModel
+    globals()['RelatedTestCaseApiModel'] = RelatedTestCaseApiModel
     globals()['StepModel'] = StepModel
     globals()['TagModel'] = TagModel
     globals()['WorkItemEntityTypeApiModel'] = WorkItemEntityTypeApiModel
@@ -117,11 +119,13 @@ class WorkItemApiResult(ModelNormal):
             'postcondition_steps': ([StepModel],),  # noqa: E501
             'iterations': ([IterationModel],),  # noqa: E501
             'auto_tests': ([AutoTestModel],),  # noqa: E501
+            'related_work_items': ([RelatedTestCaseApiModel],),  # noqa: E501
             'attachments': ([AttachmentModel],),  # noqa: E501
             'links': ([LinkModel],),  # noqa: E501
             'parameters': ([WorkItemParameterKeyApiResult],),  # noqa: E501
             'is_deleted': (bool,),  # noqa: E501
             'description': (str, none_type,),  # noqa: E501
+            'namespace': (str, none_type,),  # noqa: E501
         }
 
     @cached_property
@@ -149,11 +153,13 @@ class WorkItemApiResult(ModelNormal):
         'postcondition_steps': 'postconditionSteps',  # noqa: E501
         'iterations': 'iterations',  # noqa: E501
         'auto_tests': 'autoTests',  # noqa: E501
+        'related_work_items': 'relatedWorkItems',  # noqa: E501
         'attachments': 'attachments',  # noqa: E501
         'links': 'links',  # noqa: E501
         'parameters': 'parameters',  # noqa: E501
         'is_deleted': 'isDeleted',  # noqa: E501
         'description': 'description',  # noqa: E501
+        'namespace': 'namespace',  # noqa: E501
     }
 
     read_only_vars = {
@@ -163,7 +169,7 @@ class WorkItemApiResult(ModelNormal):
 
     @classmethod
     @convert_js_args_to_python_args
-    def _from_openapi_data(cls, id, global_id, project_id, section_id, name, entity_type_name, duration, state, priority, is_automated, attributes, tags, section_precondition_steps, section_postcondition_steps, precondition_steps, steps, postcondition_steps, iterations, auto_tests, attachments, links, parameters, is_deleted, *args, **kwargs):  # noqa: E501
+    def _from_openapi_data(cls, id, global_id, project_id, section_id, name, entity_type_name, duration, state, priority, is_automated, attributes, tags, section_precondition_steps, section_postcondition_steps, precondition_steps, steps, postcondition_steps, iterations, auto_tests, related_work_items, attachments, links, parameters, is_deleted, *args, **kwargs):  # noqa: E501
         """WorkItemApiResult - a model defined in OpenAPI
 
         Args:
@@ -176,7 +182,7 @@ class WorkItemApiResult(ModelNormal):
             duration (int): Duration of the work item in milliseconds
             state (WorkItemStateApiModel):
             priority (WorkItemPriorityApiModel):
-            is_automated (bool):
+            is_automated (bool): Indicates whether the work item is automated
             attributes ({str: (bool, date, datetime, dict, float, int, list, str, none_type)}): Set of custom attributes associated with the work item
             tags ([TagModel]): Set of tags applied to the work item
             section_precondition_steps ([StepModel]): Set of section precondition steps that need to be executed before starting the work item steps
@@ -186,6 +192,7 @@ class WorkItemApiResult(ModelNormal):
             postcondition_steps ([StepModel]): Set of postcondition steps that are executed after completing the main steps
             iterations ([IterationModel]): Associated iterations linked to the work item
             auto_tests ([AutoTestModel]): Automated tests associated with the work item
+            related_work_items ([RelatedTestCaseApiModel]): Set of related test cases linked to the work item.  If the current work item is manual test case, the field contains related auto test cases.  If the current work item is auto test case, the field contains related manual test cases.
             attachments ([AttachmentModel]): Files attached to the work item
             links ([LinkModel]): Set of links related to the work item
             parameters ([WorkItemParameterKeyApiResult]): Set of parameters related to the work item
@@ -223,6 +230,7 @@ class WorkItemApiResult(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             description (str, none_type): Description of the work item. [optional]  # noqa: E501
+            namespace (str, none_type): Full namespace of the work item. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)
@@ -273,6 +281,7 @@ class WorkItemApiResult(ModelNormal):
         self.postcondition_steps = postcondition_steps
         self.iterations = iterations
         self.auto_tests = auto_tests
+        self.related_work_items = related_work_items
         self.attachments = attachments
         self.links = links
         self.parameters = parameters
@@ -297,7 +306,7 @@ class WorkItemApiResult(ModelNormal):
     ])
 
     @convert_js_args_to_python_args
-    def __init__(self, id, global_id, project_id, section_id, name, entity_type_name, duration, state, priority, is_automated, attributes, tags, section_precondition_steps, section_postcondition_steps, precondition_steps, steps, postcondition_steps, iterations, auto_tests, attachments, links, parameters, is_deleted, *args, **kwargs):  # noqa: E501
+    def __init__(self, id, global_id, project_id, section_id, name, entity_type_name, duration, state, priority, is_automated, attributes, tags, section_precondition_steps, section_postcondition_steps, precondition_steps, steps, postcondition_steps, iterations, auto_tests, related_work_items, attachments, links, parameters, is_deleted, *args, **kwargs):  # noqa: E501
         """WorkItemApiResult - a model defined in OpenAPI
 
         Args:
@@ -310,7 +319,7 @@ class WorkItemApiResult(ModelNormal):
             duration (int): Duration of the work item in milliseconds
             state (WorkItemStateApiModel):
             priority (WorkItemPriorityApiModel):
-            is_automated (bool):
+            is_automated (bool): Indicates whether the work item is automated
             attributes ({str: (bool, date, datetime, dict, float, int, list, str, none_type)}): Set of custom attributes associated with the work item
             tags ([TagModel]): Set of tags applied to the work item
             section_precondition_steps ([StepModel]): Set of section precondition steps that need to be executed before starting the work item steps
@@ -320,6 +329,7 @@ class WorkItemApiResult(ModelNormal):
             postcondition_steps ([StepModel]): Set of postcondition steps that are executed after completing the main steps
             iterations ([IterationModel]): Associated iterations linked to the work item
             auto_tests ([AutoTestModel]): Automated tests associated with the work item
+            related_work_items ([RelatedTestCaseApiModel]): Set of related test cases linked to the work item.  If the current work item is manual test case, the field contains related auto test cases.  If the current work item is auto test case, the field contains related manual test cases.
             attachments ([AttachmentModel]): Files attached to the work item
             links ([LinkModel]): Set of links related to the work item
             parameters ([WorkItemParameterKeyApiResult]): Set of parameters related to the work item
@@ -357,6 +367,7 @@ class WorkItemApiResult(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             description (str, none_type): Description of the work item. [optional]  # noqa: E501
+            namespace (str, none_type): Full namespace of the work item. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)
@@ -405,6 +416,7 @@ class WorkItemApiResult(ModelNormal):
         self.postcondition_steps = postcondition_steps
         self.iterations = iterations
         self.auto_tests = auto_tests
+        self.related_work_items = related_work_items
         self.attachments = attachments
         self.links = links
         self.parameters = parameters

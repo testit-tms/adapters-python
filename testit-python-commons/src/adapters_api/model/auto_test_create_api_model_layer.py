@@ -115,7 +115,7 @@ class AutoTestCreateApiModelLayer(ModelComposed):
         """AutoTestCreateApiModelLayer - a model defined in OpenAPI
 
         Keyword Args:
-            name (str): Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+            name (str): Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
             source (LayerSource):
             _check_type (bool): if True, values for parameters in openapi_types
                                 will be type checked and a TypeError will be
@@ -220,7 +220,7 @@ class AutoTestCreateApiModelLayer(ModelComposed):
         """AutoTestCreateApiModelLayer - a model defined in OpenAPI
 
         Keyword Args:
-            name (str): Name of the test pyramid layer.              Available layers:              * Unit * Component * API * UI * E2E * Contract
+            name (str): Name of the test pyramid layer.                Available layers:                * Unit  * Component  * API  * UI  * E2E  * Contract
             source (LayerSource):
             _check_type (bool): if True, values for parameters in openapi_types
                                 will be type checked and a TypeError will be

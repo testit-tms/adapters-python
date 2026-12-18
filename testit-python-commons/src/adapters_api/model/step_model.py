@@ -82,6 +82,7 @@ class StepModel(ModelNormal):
         return {
             'id': (str,),  # noqa: E501
             'work_item': (SectionSharedStep,),  # noqa: E501
+            'steps': ([StepModel], none_type,),  # noqa: E501
             'action': (str, none_type,),  # noqa: E501
             'expected': (str, none_type,),  # noqa: E501
             'test_data': (str, none_type,),  # noqa: E501
@@ -97,6 +98,7 @@ class StepModel(ModelNormal):
     attribute_map = {
         'id': 'id',  # noqa: E501
         'work_item': 'workItem',  # noqa: E501
+        'steps': 'steps',  # noqa: E501
         'action': 'action',  # noqa: E501
         'expected': 'expected',  # noqa: E501
         'test_data': 'testData',  # noqa: E501
@@ -149,6 +151,7 @@ class StepModel(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             work_item (SectionSharedStep): [optional]  # noqa: E501
+            steps ([StepModel], none_type): Filled for auto test cases from the linked autotest. [optional]  # noqa: E501
             action (str, none_type): [optional]  # noqa: E501
             expected (str, none_type): [optional]  # noqa: E501
             test_data (str, none_type): [optional]  # noqa: E501
@@ -244,6 +247,7 @@ class StepModel(ModelNormal):
                                 through its discriminator because we passed in
                                 _visited_composed_classes = (Animal,)
             work_item (SectionSharedStep): [optional]  # noqa: E501
+            steps ([StepModel], none_type): Filled for auto test cases from the linked autotest. [optional]  # noqa: E501
             action (str, none_type): [optional]  # noqa: E501
             expected (str, none_type): [optional]  # noqa: E501
             test_data (str, none_type): [optional]  # noqa: E501

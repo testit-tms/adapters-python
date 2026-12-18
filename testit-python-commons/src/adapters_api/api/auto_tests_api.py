@@ -27,7 +27,6 @@ from adapters_api.model.adapters_auto_tests_put_request import AdaptersAutoTests
 from adapters_api.model.adapters_auto_tests_search_post_request import AdaptersAutoTestsSearchPostRequest
 from adapters_api.model.auto_test_api_result import AutoTestApiResult
 from adapters_api.model.auto_test_create_api_model import AutoTestCreateApiModel
-from adapters_api.model.auto_test_model import AutoTestModel
 from adapters_api.model.auto_test_update_api_model import AutoTestUpdateApiModel
 from adapters_api.model.auto_test_work_item_identifier_api_result import AutoTestWorkItemIdentifierApiResult
 from adapters_api.model.operation import Operation
@@ -51,7 +50,7 @@ class AutoTestsApi(object):
                 'response_type': ([AutoTestApiResult],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/bulk',
                 'operation_id': 'adapters_auto_tests_bulk_post',
@@ -107,7 +106,7 @@ class AutoTestsApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/bulk',
                 'operation_id': 'adapters_auto_tests_bulk_put',
@@ -153,188 +152,12 @@ class AutoTestsApi(object):
             },
             api_client=api_client
         )
-        self.adapters_auto_tests_get_endpoint = _Endpoint(
-            settings={
-                'response_type': ([AutoTestModel],),
-                'auth': [
-                    'PrivateToken',
-                    'Identity.Application'
-                ],
-                'endpoint_path': '/adapters/autoTests',
-                'operation_id': 'adapters_auto_tests_get',
-                'http_method': 'GET',
-                'servers': None,
-            },
-            params_map={
-                'all': [
-                    'project_id',
-                    'external_id',
-                    'global_id',
-                    'namespace',
-                    'is_namespace_null',
-                    'include_empty_namespaces',
-                    'class_name',
-                    'is_classname_null',
-                    'include_empty_class_names',
-                    'is_deleted',
-                    'deleted',
-                    'labels',
-                    'stability_minimal',
-                    'min_stability',
-                    'stability_maximal',
-                    'max_stability',
-                    'is_flaky',
-                    'flaky',
-                    'include_steps',
-                    'include_labels',
-                    'external_key',
-                    'skip',
-                    'take',
-                    'order_by',
-                    'search_field',
-                    'search_value',
-                ],
-                'required': [],
-                'nullable': [
-                ],
-                'enum': [
-                ],
-                'validation': [
-                ]
-            },
-            root_map={
-                'validations': {
-                },
-                'allowed_values': {
-                },
-                'openapi_types': {
-                    'project_id':
-                        (str,),
-                    'external_id':
-                        (str,),
-                    'global_id':
-                        (int,),
-                    'namespace':
-                        (str,),
-                    'is_namespace_null':
-                        (bool,),
-                    'include_empty_namespaces':
-                        (bool,),
-                    'class_name':
-                        (str,),
-                    'is_classname_null':
-                        (bool,),
-                    'include_empty_class_names':
-                        (bool,),
-                    'is_deleted':
-                        (bool,),
-                    'deleted':
-                        (bool,),
-                    'labels':
-                        ([str],),
-                    'stability_minimal':
-                        (int,),
-                    'min_stability':
-                        (int,),
-                    'stability_maximal':
-                        (int,),
-                    'max_stability':
-                        (int,),
-                    'is_flaky':
-                        (bool,),
-                    'flaky':
-                        (bool,),
-                    'include_steps':
-                        (bool,),
-                    'include_labels':
-                        (bool,),
-                    'external_key':
-                        (str,),
-                    'skip':
-                        (int,),
-                    'take':
-                        (int,),
-                    'order_by':
-                        (str,),
-                    'search_field':
-                        (str,),
-                    'search_value':
-                        (str,),
-                },
-                'attribute_map': {
-                    'project_id': 'projectId',
-                    'external_id': 'externalId',
-                    'global_id': 'globalId',
-                    'namespace': 'namespace',
-                    'is_namespace_null': 'isNamespaceNull',
-                    'include_empty_namespaces': 'includeEmptyNamespaces',
-                    'class_name': 'className',
-                    'is_classname_null': 'isClassnameNull',
-                    'include_empty_class_names': 'includeEmptyClassNames',
-                    'is_deleted': 'isDeleted',
-                    'deleted': 'deleted',
-                    'labels': 'labels',
-                    'stability_minimal': 'stabilityMinimal',
-                    'min_stability': 'minStability',
-                    'stability_maximal': 'stabilityMaximal',
-                    'max_stability': 'maxStability',
-                    'is_flaky': 'isFlaky',
-                    'flaky': 'flaky',
-                    'include_steps': 'includeSteps',
-                    'include_labels': 'includeLabels',
-                    'external_key': 'externalKey',
-                    'skip': 'Skip',
-                    'take': 'Take',
-                    'order_by': 'OrderBy',
-                    'search_field': 'SearchField',
-                    'search_value': 'SearchValue',
-                },
-                'location_map': {
-                    'project_id': 'query',
-                    'external_id': 'query',
-                    'global_id': 'query',
-                    'namespace': 'query',
-                    'is_namespace_null': 'query',
-                    'include_empty_namespaces': 'query',
-                    'class_name': 'query',
-                    'is_classname_null': 'query',
-                    'include_empty_class_names': 'query',
-                    'is_deleted': 'query',
-                    'deleted': 'query',
-                    'labels': 'query',
-                    'stability_minimal': 'query',
-                    'min_stability': 'query',
-                    'stability_maximal': 'query',
-                    'max_stability': 'query',
-                    'is_flaky': 'query',
-                    'flaky': 'query',
-                    'include_steps': 'query',
-                    'include_labels': 'query',
-                    'external_key': 'query',
-                    'skip': 'query',
-                    'take': 'query',
-                    'order_by': 'query',
-                    'search_field': 'query',
-                    'search_value': 'query',
-                },
-                'collection_format_map': {
-                    'labels': 'multi',
-                }
-            },
-            headers_map={
-                'accept': [
-                    'application/json'
-                ],
-                'content_type': [],
-            },
-            api_client=api_client
-        )
         self.adapters_auto_tests_id_get_endpoint = _Endpoint(
             settings={
                 'response_type': (AutoTestApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/{id}',
                 'operation_id': 'adapters_auto_tests_id_get',
@@ -386,7 +209,7 @@ class AutoTestsApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/{id}',
                 'operation_id': 'adapters_auto_tests_id_patch',
@@ -444,7 +267,7 @@ class AutoTestsApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/{id}/work-items',
                 'operation_id': 'adapters_auto_tests_id_work_items_delete',
@@ -501,7 +324,7 @@ class AutoTestsApi(object):
                 'response_type': ([AutoTestWorkItemIdentifierApiResult],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/{id}/work-items',
                 'operation_id': 'adapters_auto_tests_id_work_items_get',
@@ -563,7 +386,7 @@ class AutoTestsApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/{id}/work-items',
                 'operation_id': 'adapters_auto_tests_id_work_items_post',
@@ -621,7 +444,7 @@ class AutoTestsApi(object):
                 'response_type': (AutoTestApiResult,),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests',
                 'operation_id': 'adapters_auto_tests_post',
@@ -672,7 +495,7 @@ class AutoTestsApi(object):
                 'response_type': None,
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests',
                 'operation_id': 'adapters_auto_tests_put',
@@ -723,7 +546,7 @@ class AutoTestsApi(object):
                 'response_type': ([AutoTestApiResult],),
                 'auth': [
                     'PrivateToken',
-                    'Identity.Application'
+                    'Cookies'
                 ],
                 'endpoint_path': '/adapters/autoTests/search',
                 'operation_id': 'adapters_auto_tests_search_post',
@@ -950,109 +773,6 @@ class AutoTestsApi(object):
         kwargs['_host_index'] = kwargs.get('_host_index')
         kwargs['_request_auths'] = kwargs.get('_request_auths', None)
         return self.adapters_auto_tests_bulk_put_endpoint.call_with_http_info(**kwargs)
-
-    def adapters_auto_tests_get(
-        self,
-        **kwargs
-    ):
-        """adapters_auto_tests_get  # noqa: E501
-
-        This method makes a synchronous HTTP request by default. To make an
-        asynchronous HTTP request, please pass async_req=True
-
-        >>> thread = api.adapters_auto_tests_get(async_req=True)
-        >>> result = thread.get()
-
-
-        Keyword Args:
-            project_id (str): Project internal ID. [optional]
-            external_id (str): Autotest external ID. [optional]
-            global_id (int): Autotest global ID. [optional]
-            namespace (str): Namespace in which autotest is located. [optional]
-            is_namespace_null (bool): OBSOLETE: Use `includeEmptyNamespaces` instead. [optional]
-            include_empty_namespaces (bool): If result must contain autotests without namespace. [optional]
-            class_name (str): Name of class in which autotest is located. [optional]
-            is_classname_null (bool): OBSOLETE: Use `includeEmptyClassNames` instead. [optional]
-            include_empty_class_names (bool): If result must contain autotests without class. [optional]
-            is_deleted (bool): OBSOLETE: Use `deleted` instead. [optional]
-            deleted (bool): Is autotest deleted. [optional]
-            labels ([str]): Include only autotests with provided labels. [optional]
-            stability_minimal (int): OBSOLETE: Use `minStability` instead. [optional]
-            min_stability (int): Minimum stability value of autotest. [optional]
-            stability_maximal (int): OBSOLETE: Use `maxStability` instead. [optional]
-            max_stability (int): Maximum stability value of autotest. [optional]
-            is_flaky (bool): OBSOLETE: Use `flaky` instead. [optional]
-            flaky (bool): Is autotest marked as \"Flaky\". [optional]
-            include_steps (bool): If result must also include autotest steps. [optional]
-            include_labels (bool): If result must also include autotest labels. [optional]
-            external_key (str): External key of autotest. [optional]
-            skip (int): Amount of items to be skipped (offset). [optional]
-            take (int): Amount of items to be taken (limit). [optional]
-            order_by (str): SQL-like  ORDER BY statement (column1 ASC|DESC , column2 ASC|DESC). [optional]
-            search_field (str): Property name for searching. [optional]
-            search_value (str): Value for searching. [optional]
-            _return_http_data_only (bool): response data without head status
-                code and headers. Default is True.
-            _preload_content (bool): if False, the urllib3.HTTPResponse object
-                will be returned without reading/decoding response data.
-                Default is True.
-            _request_timeout (int/float/tuple): timeout setting for this request. If
-                one number provided, it will be total request timeout. It can also
-                be a pair (tuple) of (connection, read) timeouts.
-                Default is None.
-            _check_input_type (bool): specifies if type checking
-                should be done one the data sent to the server.
-                Default is True.
-            _check_return_type (bool): specifies if type checking
-                should be done one the data received from the server.
-                Default is True.
-            _spec_property_naming (bool): True if the variable names in the input data
-                are serialized names, as specified in the OpenAPI document.
-                False if the variable names in the input data
-                are pythonic names, e.g. snake case (default)
-            _content_type (str/None): force body content-type.
-                Default is None and content-type will be predicted by allowed
-                content-types and body.
-            _host_index (int/None): specifies the index of the server
-                that we want to use.
-                Default is read from the configuration.
-            _request_auths (list): set to override the auth_settings for an a single
-                request; this effectively ignores the authentication
-                in the spec for a single request.
-                Default is None
-            async_req (bool): execute request asynchronously
-
-        Returns:
-            [AutoTestModel]
-                If the method is called asynchronously, returns the request
-                thread.
-        """
-        kwargs['async_req'] = kwargs.get(
-            'async_req', False
-        )
-        kwargs['_return_http_data_only'] = kwargs.get(
-            '_return_http_data_only', True
-        )
-        kwargs['_preload_content'] = kwargs.get(
-            '_preload_content', True
-        )
-        kwargs['_request_timeout'] = kwargs.get(
-            '_request_timeout', None
-        )
-        kwargs['_check_input_type'] = kwargs.get(
-            '_check_input_type', True
-        )
-        kwargs['_check_return_type'] = kwargs.get(
-            '_check_return_type', True
-        )
-        kwargs['_spec_property_naming'] = kwargs.get(
-            '_spec_property_naming', False
-        )
-        kwargs['_content_type'] = kwargs.get(
-            '_content_type')
-        kwargs['_host_index'] = kwargs.get('_host_index')
-        kwargs['_request_auths'] = kwargs.get('_request_auths', None)
-        return self.adapters_auto_tests_get_endpoint.call_with_http_info(**kwargs)
 
     def adapters_auto_tests_id_get(
         self,

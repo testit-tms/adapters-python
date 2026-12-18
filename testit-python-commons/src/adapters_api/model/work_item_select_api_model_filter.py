@@ -30,12 +30,14 @@ from adapters_api.exceptions import ApiAttributeError
 
 
 def lazy_import():
+    from adapters_api.model.layer_source import LayerSource
     from adapters_api.model.work_item_filter_api_model import WorkItemFilterApiModel
     from adapters_api.model.work_item_filter_api_model_duration import WorkItemFilterApiModelDuration
     from adapters_api.model.work_item_priority_model import WorkItemPriorityModel
     from adapters_api.model.work_item_source_type_model import WorkItemSourceTypeModel
     from adapters_api.model.work_item_states import WorkItemStates
     from adapters_api.model.work_item_type_model import WorkItemTypeModel
+    globals()['LayerSource'] = LayerSource
     globals()['WorkItemFilterApiModel'] = WorkItemFilterApiModel
     globals()['WorkItemFilterApiModelDuration'] = WorkItemFilterApiModelDuration
     globals()['WorkItemPriorityModel'] = WorkItemPriorityModel
@@ -102,6 +104,10 @@ class WorkItemSelectApiModelFilter(ModelComposed):
         },
         ('auto_test_ids',): {
         },
+        ('layers',): {
+        },
+        ('layer_sources',): {
+        },
     }
 
     @cached_property
@@ -146,6 +152,9 @@ class WorkItemSelectApiModelFilter(ModelComposed):
             'tags': ([str], none_type,),  # noqa: E501
             'exclude_tags': ([str], none_type,),  # noqa: E501
             'auto_test_ids': ([str], none_type,),  # noqa: E501
+            'layers': ([str], none_type,),  # noqa: E501
+            'layer_sources': ([LayerSource], none_type,),  # noqa: E501
+            'external_id': (str, none_type,),  # noqa: E501
         }
 
     @cached_property
@@ -173,6 +182,9 @@ class WorkItemSelectApiModelFilter(ModelComposed):
         'tags': 'tags',  # noqa: E501
         'exclude_tags': 'excludeTags',  # noqa: E501
         'auto_test_ids': 'autoTestIds',  # noqa: E501
+        'layers': 'layers',  # noqa: E501
+        'layer_sources': 'layerSources',  # noqa: E501
+        'external_id': 'externalId',  # noqa: E501
     }
 
     read_only_vars = {
@@ -233,6 +245,9 @@ class WorkItemSelectApiModelFilter(ModelComposed):
             tags ([str], none_type): Collection of tags. [optional]  # noqa: E501
             exclude_tags ([str], none_type): Collection of tags to exclude. [optional]  # noqa: E501
             auto_test_ids ([str], none_type): Collection of identifiers of linked autotests. [optional]  # noqa: E501
+            layers ([str], none_type): Specifies auto test case layers to search for. [optional]  # noqa: E501
+            layer_sources ([LayerSource], none_type): Specifies list of auto test case layer sources to search for. [optional]  # noqa: E501
+            external_id (str, none_type): External identifier of the work item. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)
@@ -355,6 +370,9 @@ class WorkItemSelectApiModelFilter(ModelComposed):
             tags ([str], none_type): Collection of tags. [optional]  # noqa: E501
             exclude_tags ([str], none_type): Collection of tags to exclude. [optional]  # noqa: E501
             auto_test_ids ([str], none_type): Collection of identifiers of linked autotests. [optional]  # noqa: E501
+            layers ([str], none_type): Specifies auto test case layers to search for. [optional]  # noqa: E501
+            layer_sources ([LayerSource], none_type): Specifies list of auto test case layer sources to search for. [optional]  # noqa: E501
+            external_id (str, none_type): External identifier of the work item. [optional]  # noqa: E501
         """
 
         _check_type = kwargs.pop('_check_type', True)

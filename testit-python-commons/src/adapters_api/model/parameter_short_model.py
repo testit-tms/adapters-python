@@ -85,6 +85,7 @@ class ParameterShortModel(ModelNormal):
         return {
             'id': (str,),  # noqa: E501
             'parameter_key_id': (str,),  # noqa: E501
+            'is_deleted': (bool,),  # noqa: E501
             'value': (str,),  # noqa: E501
             'name': (str,),  # noqa: E501
             'project_ids': ([str],),  # noqa: E501
@@ -99,6 +100,7 @@ class ParameterShortModel(ModelNormal):
     attribute_map = {
         'id': 'id',  # noqa: E501
         'parameter_key_id': 'parameterKeyId',  # noqa: E501
+        'is_deleted': 'isDeleted',  # noqa: E501
         'value': 'value',  # noqa: E501
         'name': 'name',  # noqa: E501
         'project_ids': 'projectIds',  # noqa: E501
@@ -112,12 +114,13 @@ class ParameterShortModel(ModelNormal):
 
     @classmethod
     @convert_js_args_to_python_args
-    def _from_openapi_data(cls, id, parameter_key_id, value, name, project_ids, *args, **kwargs):  # noqa: E501
+    def _from_openapi_data(cls, id, parameter_key_id, is_deleted, value, name, project_ids, *args, **kwargs):  # noqa: E501
         """ParameterShortModel - a model defined in OpenAPI
 
         Args:
             id (str):
             parameter_key_id (str):
+            is_deleted (bool): Indicates that the parameter option is deleted
             value (str): Value of the parameter
             name (str): Key of the parameter
             project_ids ([str]):
@@ -187,6 +190,7 @@ class ParameterShortModel(ModelNormal):
 
         self.id = id
         self.parameter_key_id = parameter_key_id
+        self.is_deleted = is_deleted
         self.value = value
         self.name = name
         self.project_ids = project_ids
@@ -210,12 +214,13 @@ class ParameterShortModel(ModelNormal):
     ])
 
     @convert_js_args_to_python_args
-    def __init__(self, id, parameter_key_id, value, name, project_ids, *args, **kwargs):  # noqa: E501
+    def __init__(self, id, parameter_key_id, is_deleted, value, name, project_ids, *args, **kwargs):  # noqa: E501
         """ParameterShortModel - a model defined in OpenAPI
 
         Args:
             id (str):
             parameter_key_id (str):
+            is_deleted (bool): Indicates that the parameter option is deleted
             value (str): Value of the parameter
             name (str): Key of the parameter
             project_ids ([str]):
@@ -283,6 +288,7 @@ class ParameterShortModel(ModelNormal):
 
         self.id = id
         self.parameter_key_id = parameter_key_id
+        self.is_deleted = is_deleted
         self.value = value
         self.name = name
         self.project_ids = project_ids
