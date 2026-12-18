@@ -248,6 +248,12 @@ class TmsListener(object):
             # Real failures keep traces; xfailed maps to Succeeded — reason only, no stack.
             if report.failed or report.outcome == 'rerun':
                 self.__executable_test.traces = getattr(report, 'longreprtext', None)
+                # Fill Message (red banner) like Playwright getStatusDetails().message.
+                # Do not overwrite an explicit testit.addMessage(...) call.
+                if not self.__executable_test.message:
+                    failure_message = utils.get_failure_message_from_report(report)
+                    if failure_message:
+                        self.__executable_test.message = failure_message
 
             if is_xfailed:
                 self.__executable_test.traces = None

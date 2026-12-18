@@ -134,6 +134,85 @@ class TestPytestRuntestLogreportXfail:
         assert executable_test.traces == '[XPASS(strict)] expected'
 
 
+class TestPytestRuntestLogreportFailureMessage:
+    def _make_listener(self):
+        listener = TmsListener(
+            adapter_manager=MagicMock(),
+            step_manager=MagicMock(),
+            fixture_manager=MagicMock(),
+        )
+        executable_test = MagicMock()
+        executable_test.duration = 0
+        executable_test.message = None
+        listener._TmsListener__executable_test = executable_test
+        return listener, executable_test
+
+    def test_failed_sets_message_from_reprcrash(self):
+        listener, executable_test = self._make_listener()
+        report = SimpleNamespace(
+            when='call',
+            outcome='failed',
+            passed=False,
+            failed=True,
+            duration=0.01,
+            longrepr=SimpleNamespace(
+                reprcrash=SimpleNamespace(
+                    message='AssertionError: Девочки, вы упали',
+                ),
+            ),
+            longreprtext=(
+                'def test_tmp():\n'
+                '>       raise AssertionError("Девочки, вы упали")\n'
+                'E       AssertionError: Девочки, вы упали'
+            ),
+        )
+
+        listener.pytest_runtest_logreport(report)
+
+        assert executable_test.outcome == 'failed'
+        assert executable_test.traces == report.longreprtext
+        assert executable_test.message == 'AssertionError: Девочки, вы упали'
+
+    def test_failed_does_not_overwrite_explicit_add_message(self):
+        listener, executable_test = self._make_listener()
+        executable_test.message = 'custom from addMessage'
+        report = SimpleNamespace(
+            when='call',
+            outcome='failed',
+            passed=False,
+            failed=True,
+            duration=0.01,
+            longrepr=SimpleNamespace(
+                reprcrash=SimpleNamespace(message='AssertionError: ignored'),
+            ),
+            longreprtext='traceback',
+        )
+
+        listener.pytest_runtest_logreport(report)
+
+        assert executable_test.message == 'custom from addMessage'
+        assert executable_test.traces == 'traceback'
+
+    def test_rerun_sets_message_from_reprcrash(self):
+        listener, executable_test = self._make_listener()
+        report = SimpleNamespace(
+            when='call',
+            outcome='rerun',
+            passed=False,
+            failed=False,
+            duration=0.01,
+            longrepr=SimpleNamespace(
+                reprcrash=SimpleNamespace(message='AssertionError: flaky'),
+            ),
+            longreprtext='traceback',
+        )
+
+        listener.pytest_runtest_logreport(report)
+
+        assert executable_test.outcome == 'failed'
+        assert executable_test.message == 'AssertionError: flaky'
+
+
 class TestTmsListener:
     def test_add_link_appends_link(self, mocker):
         # Arrange
