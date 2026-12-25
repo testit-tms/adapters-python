@@ -120,7 +120,7 @@ jobs:
          repository: testit-tms/api-validator-dotnet
          token: ${{ env.GITHUB_PAT }}
          path: api-validator-dotnet
-         ref: fix/validator-network-retry
+         ref: main
      - name: Checkout python-examples
        uses: actions/checkout@v6
        with:
