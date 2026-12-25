@@ -1,6 +1,6 @@
 from setuptools import setup, find_packages
 
-VERSION = "5.1.17.post600"
+VERSION = "5.1.18.post600"
 
 setup(
     name='testit-adapter-nose',
