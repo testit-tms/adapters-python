@@ -6,8 +6,8 @@ from http.client import RemoteDisconnected
 import adapters_api
 import urllib3
 
-CONNECTION_RETRIES = 3
-CONNECTION_RETRY_DELAY_SEC = 1
+CONNECTION_RETRIES = 14
+CONNECTION_RETRY_DELAYS_SEC = (1, 2) + (4,) * 12
 API_EXCEPTION_RETRIES = 10
 NON_RETRIABLE_API_STATUS_CODES = (400, 404)
 
@@ -55,13 +55,13 @@ def _execute_with_connection_retries(func, args, kwargs):
                 'Connection error in %s (attempt %d/%d): %s',
                 func.__name__,
                 connection_attempts,
-                CONNECTION_RETRIES,
+                CONNECTION_RETRIES + 1,
                 e,
             )
             if connection_attempts > CONNECTION_RETRIES:
                 raise
 
-            time.sleep(CONNECTION_RETRY_DELAY_SEC)
+            time.sleep(CONNECTION_RETRY_DELAYS_SEC[connection_attempts - 1])
 
 
 def retry_on_connection_error(func):

@@ -18,7 +18,8 @@ def test_is_retriable_connection_error_protocol_error():
     assert is_retriable_connection_error(exc)
 
 
-def test_retry_connection_error_retries_and_raises():
+def test_retry_connection_error_retries_and_raises(monkeypatch):
+    monkeypatch.setattr('testit_python_commons.services.retry.time.sleep', lambda _seconds: None)
     calls = {'count': 0}
 
     @retry
