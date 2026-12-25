@@ -1,6 +1,6 @@
 from setuptools import find_packages, setup
 
-VERSION = "5.2.13"
+VERSION = "5.2.14"
 
 setup(
     name='testit-adapter-robotframework',

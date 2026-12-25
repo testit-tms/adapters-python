@@ -1,6 +1,6 @@
 #!/bin/bash
 
-NEW_VERSION="5.2.13"
+NEW_VERSION="5.2.14"
 
 echo "Updating all adapters to version: $NEW_VERSION"
 
