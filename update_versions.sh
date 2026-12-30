@@ -1,6 +1,6 @@
 #!/bin/bash
 
-NEW_VERSION="5.1.18.post600"
+NEW_VERSION="5.1.19.post600"
 
 echo "Updating all adapters to version: $NEW_VERSION"
 
